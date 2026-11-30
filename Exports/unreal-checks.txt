@@ -1,0 +1,18 @@
+FENRUNNER_CHECK PASS showcase player and training post exist
+FENRUNNER_CHECK PASS playable creature uses generated Blueprint subclass
+FENRUNNER_CHECK PASS imported skeletal mesh applied
+FENRUNNER_CHECK PASS deform skeleton imported
+FENRUNNER_CHECK PASS seven skin material slots imported
+FENRUNNER_CHECK PASS imported creature scale is centimeters
+FENRUNNER_CHECK PASS animation shares creature skeleton and has duration
+FENRUNNER_CHECK PASS animation shares creature skeleton and has duration
+FENRUNNER_CHECK PASS animation shares creature skeleton and has duration
+FENRUNNER_CHECK PASS animation shares creature skeleton and has duration
+FENRUNNER_CHECK PASS two editable ability data assets assigned
+FENRUNNER_CHECK PASS skin swap applies sunset material
+FENRUNNER_CHECK PASS cooked palette material supports skeletal rendering
+FENRUNNER_CHECK PASS bite spends configured cost and waits for impact
+FENRUNNER_CHECK PASS active attack rejects repeated activation
+FENRUNNER_CHECK PASS delayed bite applies configured damage to target
+FENRUNNER_CHECK PASS reset restores target and resource
+FENRUNNER_RESULT failures=0 bones=23

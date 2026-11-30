@@ -1,0 +1,41 @@
+{
+  "tool": "Blender 4.5.17 LTS",
+  "clips": {
+    "Idle": {
+      "start": 2,
+      "end": 50,
+      "pose_delta": 7.404247522354126,
+      "loop_pose_error": 0.0,
+      "horizontal_root_drift": 0.0
+    },
+    "Walk": {
+      "start": 2,
+      "end": 26,
+      "pose_delta": 41.39094543457031,
+      "loop_pose_error": 0.0,
+      "horizontal_root_drift": 0.0
+    },
+    "Run": {
+      "start": 2,
+      "end": 18,
+      "pose_delta": 21.872634887695312,
+      "loop_pose_error": 0.0,
+      "horizontal_root_drift": 0.0
+    },
+    "Bite": {
+      "start": 2,
+      "end": 20,
+      "pose_delta": 17.237112045288086,
+      "loop_pose_error": 0.0,
+      "horizontal_root_drift": 0.0
+    }
+  },
+  "failures": [],
+  "mesh": {
+    "triangles": 2400,
+    "vertices": 1264,
+    "bones": 22,
+    "uv_channels": 1,
+    "invalid_weights": 0
+  }
+}
