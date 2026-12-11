@@ -1,0 +1,6 @@
+{
+  "engine": "5.7.4",
+  "imported_bones": 23,
+  "failures": 0,
+  "checks": "mesh, skeleton, clips, palettes, Blueprint defaults, ability activation and impact"
+}

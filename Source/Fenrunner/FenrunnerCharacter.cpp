@@ -1,0 +1,98 @@
+#include "FenrunnerCharacter.h"
+#include "FenrunnerShowcase.h"
+#include "Animation/AnimSequence.h"
+#include "Camera/CameraComponent.h"
+#include "Components/CapsuleComponent.h"
+#include "Components/InputComponent.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Engine/World.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "GameFramework/PlayerController.h"
+#include "GameFramework/SpringArmComponent.h"
+#include "Materials/MaterialInterface.h"
+
+AFenrunnerCharacter::AFenrunnerCharacter() {
+    PrimaryActorTick.bCanEverTick=true;
+    GetCapsuleComponent()->InitCapsuleSize(45,88);
+    GetMesh()->SetRelativeLocation(FVector(0,0,-93));
+    GetMesh()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    Arm=CreateDefaultSubobject<USpringArmComponent>(TEXT("CameraArm")); Arm->SetupAttachment(GetRootComponent());
+    Arm->TargetArmLength=600; Arm->SocketOffset=FVector(0,0,140); Arm->bUsePawnControlRotation=true;
+    Camera=CreateDefaultSubobject<UCameraComponent>(TEXT("Camera")); Camera->SetupAttachment(Arm);
+    bUseControllerRotationYaw=true;
+    GetCharacterMovement()->MaxWalkSpeed=230;
+}
+void AFenrunnerCharacter::BeginPlay() {
+    Super::BeginPlay();
+    GetMesh()->SetSkeletalMesh(CreatureMesh);
+    GetMesh()->SetAnimationMode(EAnimationMode::AnimationSingleNode);
+    GetMesh()->PlayAnimation(IdleAnimation,true); CurrentAnimation=IdleAnimation;
+    ApplySkin();
+    if(APlayerController* PC=Cast<APlayerController>(GetController())) PC->SetControlRotation(FRotator(-24,0,0));
+}
+void AFenrunnerCharacter::Tick(float Dt) {
+    Super::Tick(Dt);
+    Stamina=FMath::Min(100.f,Stamina+12*Dt);
+    for(auto& Pair:Cooldowns) Pair.Value=FMath::Max(0.f,Pair.Value-Dt);
+    GetCharacterMovement()->MaxWalkSpeed=bSprint ? 470.f : 230.f;
+    if(PendingAbility) {
+        ImpactRemaining-=Dt;
+        if(ImpactRemaining<=0) {
+            FHitResult Hit;
+            FCollisionQueryParams Query(SCENE_QUERY_STAT(FenrunnerAbility),false,this);
+            const FVector Start=GetActorLocation()+GetActorForwardVector()*50;
+            const FVector End=GetActorLocation()+GetActorForwardVector()*PendingAbility->Reach;
+            GetWorld()->SweepSingleByChannel(Hit,Start,End,FQuat::Identity,ECC_Visibility,FCollisionShape::MakeSphere(35),Query);
+            if(AFenrunnerDummy* Target=Cast<AFenrunnerDummy>(Hit.GetActor())) { Target->Hit(PendingAbility->Damage); LastAction=FString::Printf(TEXT("%s hit: %.0f damage"),*PendingAbility->DisplayName,PendingAbility->Damage); }
+            else LastAction=PendingAbility->DisplayName+TEXT(" missed. Move closer and face the training post.");
+            PendingAbility=nullptr;
+        }
+    }
+    AttackRemaining=FMath::Max(0.f,AttackRemaining-Dt);
+    if(AttackRemaining<=0) {
+        UAnimSequence* Next=GetVelocity().Size2D()>300 ? RunAnimation.Get() : GetVelocity().Size2D()>10 ? WalkAnimation.Get() : IdleAnimation.Get();
+        if(Next!=CurrentAnimation) { GetMesh()->PlayAnimation(Next,true); CurrentAnimation=Next; }
+    }
+}
+float AFenrunnerCharacter::CooldownFor(UFenrunnerAbility* Ability) const { return Cooldowns.FindRef(Ability); }
+void AFenrunnerCharacter::TryAbility(UFenrunnerAbility* Ability) {
+    if(!Ability || AttackRemaining>0) return;
+    if(!FMath::IsFinite(Ability->Damage) || !FMath::IsFinite(Ability->StaminaCost) || !FMath::IsFinite(Ability->Cooldown) || !FMath::IsFinite(Ability->Reach) || !FMath::IsFinite(Ability->ImpactDelay) || Ability->Damage<0 || Ability->StaminaCost<0 || Ability->Cooldown<=0 || Ability->Reach<=0 || Ability->ImpactDelay<0) { LastAction=TEXT("Invalid ability configuration"); return; }
+    if(CooldownFor(Ability)>0) { LastAction=TEXT("Ability cooling down"); return; }
+    if(Stamina<Ability->StaminaCost) { LastAction=TEXT("Not enough stamina"); return; }
+    Stamina-=Ability->StaminaCost; Cooldowns.Add(Ability,Ability->Cooldown);
+    PendingAbility=Ability; ImpactRemaining=Ability->ImpactDelay;
+    AttackRemaining=FMath::Max(BiteAnimation ? BiteAnimation->GetPlayLength() : .75f,Ability->ImpactDelay);
+    GetMesh()->PlayAnimation(BiteAnimation,false); CurrentAnimation=BiteAnimation;
+    LastAction=Ability->DisplayName;
+    if(Ability->bLaunch) LaunchCharacter(GetActorForwardVector()*850+FVector(0,0,60),true,true);
+}
+void AFenrunnerCharacter::UseBite() { TryAbility(BiteAbility); }
+void AFenrunnerCharacter::UseDash() { TryAbility(DashAbility); }
+void AFenrunnerCharacter::ApplySkin() {
+    const TCHAR* Slots[]={TEXT("Body"),TEXT("Belly"),TEXT("Markings"),TEXT("Fins"),TEXT("Eye"),TEXT("Pupil"),TEXT("Claw")};
+    for(int Index=0;Index<7;++Index) {
+        const FString Name=FString::Printf(TEXT("/Game/Fenrunner/Materials/MI_%s_%s.MI_%s_%s"),bSunset ? TEXT("Sunset") : TEXT("Marsh"),Slots[Index],bSunset ? TEXT("Sunset") : TEXT("Marsh"),Slots[Index]);
+        if(UMaterialInterface* Material=LoadObject<UMaterialInterface>(nullptr,*Name)) GetMesh()->SetMaterial(Index,Material);
+    }
+}
+void AFenrunnerCharacter::SwapSkin() { bSunset=!bSunset; ApplySkin(); LastAction=bSunset ? TEXT("Sunset palette") : TEXT("Marsh palette"); }
+void AFenrunnerCharacter::ResetShowcase() {
+    Stamina=100; Cooldowns.Empty(); PendingAbility=nullptr; AttackRemaining=0;
+    if(AFenrunnerShowcase* Mode=Cast<AFenrunnerShowcase>(GetWorld()->GetAuthGameMode())) if(Mode->Dummy) { Mode->Dummy->Health=150; Mode->Dummy->Hit(0); }
+    LastAction=TEXT("Stamina and training target reset");
+}
+void AFenrunnerCharacter::Forward(float V) { if(Controller) AddMovementInput(FRotationMatrix(FRotator(0,Controller->GetControlRotation().Yaw,0)).GetUnitAxis(EAxis::X),V); }
+void AFenrunnerCharacter::Right(float V) { if(Controller) AddMovementInput(FRotationMatrix(FRotator(0,Controller->GetControlRotation().Yaw,0)).GetUnitAxis(EAxis::Y),V); }
+void AFenrunnerCharacter::Turn(float V) { AddControllerYawInput(V); }
+void AFenrunnerCharacter::Look(float V) { AddControllerPitchInput(V); }
+void AFenrunnerCharacter::SprintOn() { bSprint=true; }
+void AFenrunnerCharacter::SprintOff() { bSprint=false; }
+void AFenrunnerCharacter::SetupPlayerInputComponent(UInputComponent* Input) {
+    Super::SetupPlayerInputComponent(Input);
+    Input->BindAxis("Forward",this,&AFenrunnerCharacter::Forward); Input->BindAxis("Right",this,&AFenrunnerCharacter::Right);
+    Input->BindAxis("Turn",this,&AFenrunnerCharacter::Turn); Input->BindAxis("Look",this,&AFenrunnerCharacter::Look);
+    Input->BindAction("Bite",IE_Pressed,this,&AFenrunnerCharacter::UseBite); Input->BindAction("Dash",IE_Pressed,this,&AFenrunnerCharacter::UseDash);
+    Input->BindAction("Skin",IE_Pressed,this,&AFenrunnerCharacter::SwapSkin); Input->BindAction("Reset",IE_Pressed,this,&AFenrunnerCharacter::ResetShowcase);
+    Input->BindAction("Sprint",IE_Pressed,this,&AFenrunnerCharacter::SprintOn); Input->BindAction("Sprint",IE_Released,this,&AFenrunnerCharacter::SprintOff);
+}

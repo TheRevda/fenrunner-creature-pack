@@ -1,0 +1,60 @@
+#pragma once
+#include "CoreMinimal.h"
+#include "Engine/DataAsset.h"
+#include "GameFramework/Character.h"
+#include "FenrunnerCharacter.generated.h"
+
+UCLASS(BlueprintType)
+class FENRUNNER_API UFenrunnerAbility : public UDataAsset {
+    GENERATED_BODY()
+public:
+    UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="Ability") FString DisplayName=TEXT("Bite");
+    UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="Ability",meta=(ClampMin="0")) float Damage=24;
+    UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="Ability",meta=(ClampMin="0")) float StaminaCost=15;
+    UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="Ability",meta=(ClampMin="0.1")) float Cooldown=1;
+    UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="Ability",meta=(ClampMin="1")) float Reach=220;
+    UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="Ability",meta=(ClampMin="0")) float ImpactDelay=.25f;
+    UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="Ability") bool bLaunch=false;
+};
+
+UCLASS(Blueprintable)
+class FENRUNNER_API AFenrunnerCharacter : public ACharacter {
+    GENERATED_BODY()
+public:
+    AFenrunnerCharacter();
+    virtual void BeginPlay() override;
+    virtual void Tick(float Dt) override;
+    virtual void SetupPlayerInputComponent(UInputComponent* Input) override;
+    UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="Creature|Assets") TObjectPtr<class USkeletalMesh> CreatureMesh;
+    UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="Creature|Assets") TObjectPtr<class UAnimSequence> IdleAnimation;
+    UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="Creature|Assets") TObjectPtr<class UAnimSequence> WalkAnimation;
+    UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="Creature|Assets") TObjectPtr<class UAnimSequence> RunAnimation;
+    UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="Creature|Assets") TObjectPtr<class UAnimSequence> BiteAnimation;
+    UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="Creature|Abilities") TObjectPtr<UFenrunnerAbility> BiteAbility;
+    UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="Creature|Abilities") TObjectPtr<UFenrunnerAbility> DashAbility;
+    UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="Creature|Skin") bool bSunset=false;
+    UPROPERTY(BlueprintReadOnly,Category="Creature") float Stamina=100;
+    UPROPERTY(BlueprintReadOnly,Category="Creature") FString LastAction=TEXT("Explore the animation gallery. J: bite | K: dash bite | P: skin");
+    UFUNCTION(BlueprintCallable,Category="Creature") void UseBite();
+    UFUNCTION(BlueprintCallable,Category="Creature") void UseDash();
+    UFUNCTION(BlueprintCallable,Category="Creature") void SwapSkin();
+    UFUNCTION(BlueprintCallable,Category="Creature") void ResetShowcase();
+    UFUNCTION(BlueprintPure,Category="Creature") float CooldownFor(UFenrunnerAbility* Ability) const;
+private:
+    UPROPERTY() TObjectPtr<class USpringArmComponent> Arm;
+    UPROPERTY() TObjectPtr<class UCameraComponent> Camera;
+    UPROPERTY() TObjectPtr<UFenrunnerAbility> PendingAbility;
+    UPROPERTY() TObjectPtr<UAnimSequence> CurrentAnimation;
+    TMap<UFenrunnerAbility*,float> Cooldowns;
+    float ImpactRemaining=0;
+    float AttackRemaining=0;
+    bool bSprint=false;
+    void TryAbility(UFenrunnerAbility* Ability);
+    void ApplySkin();
+    void Forward(float Value);
+    void Right(float Value);
+    void Turn(float Value);
+    void Look(float Value);
+    void SprintOn();
+    void SprintOff();
+};
