@@ -65,12 +65,13 @@ if base is None:
 base.set_editor_property('used_with_skeletal_mesh',True)
 unreal.MaterialEditingLibrary.recompile_material(base)
 unreal.EditorAssetLibrary.save_loaded_asset(base,only_if_is_dirty=False)
+exec(compile((root/'Scripts/import_surfaces.py').read_text(),str(root/'Scripts/import_surfaces.py'),'exec'))
 for palette,colors in manifest['palettes'].items():
     for slot,color in zip(manifest['material_slots'],colors):
         name=f'MI_{palette}_{slot}'
         instance=load('/Game/Fenrunner/Materials/'+name)
         if instance is None: instance=tools.create_asset(name,'/Game/Fenrunner/Materials',unreal.MaterialInstanceConstant,unreal.MaterialInstanceConstantFactoryNew())
-        unreal.MaterialEditingLibrary.set_material_instance_parent(instance,base)
+        unreal.MaterialEditingLibrary.set_material_instance_parent(instance,base if slot in ('Eye','Pupil','Claw') else skin)
         unreal.MaterialEditingLibrary.set_material_instance_vector_parameter_value(instance,'Tint',unreal.LinearColor(*color))
         unreal.EditorAssetLibrary.save_loaded_asset(instance,only_if_is_dirty=False)
 
@@ -99,6 +100,7 @@ for name,sunset in [('BP_Fenrunner',False),('BP_Fenrunner_Sunset',True)]:
     default=unreal.get_default_object(blueprint.generated_class())
     for key,value in {'creature_mesh':mesh,'idle_animation':clips['Idle'],'walk_animation':clips['Walk'],'run_animation':clips['Run'],'bite_animation':clips['Bite'],'bite_ability':abilities['Bite'],'dash_ability':abilities['Dash'],'sunset':sunset}.items():
         default.set_editor_property(key,value)
+    default.set_editor_property('locomotion',locomotion)
     unreal.BlueprintEditorLibrary.compile_blueprint(blueprint)
     unreal.EditorAssetLibrary.save_loaded_asset(blueprint,only_if_is_dirty=False)
 

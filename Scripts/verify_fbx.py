@@ -23,7 +23,7 @@ for name in ['Mesh','Idle','Walk','Run','Bite']:
         if meshes:
             mesh=meshes[0]
             triangles=sum(len(poly.vertices)-2 for poly in mesh.data.polygons)
-            check(triangles==2400,'mesh: triangle count changed during export')
+            check(triangles==json.loads((root/'Exports/asset-manifest.json').read_text())['triangles'],'mesh: triangle count changed during export')
             check(len(mesh.data.uv_layers)==1,'mesh: UV channel lost during export')
             bad=sum(abs(sum(g.weight for g in v.groups)-1)>.001 for v in mesh.data.vertices)
             check(bad==0,'mesh: skin weights missing or unnormalized after export')

@@ -15,7 +15,7 @@ mat=bpy.data.materials.new('StudioFloor'); mat.diffuse_color=(.045,.065,.085,1);
 mat.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value=(.045,.065,.085,1)
 mat.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value=.85
 floor.data.materials.append(mat)
-floor.location.z=4
+floor.location.z=0
 bpy.ops.object.camera_add(location=(410,-620,300))
 camera=bpy.context.object
 camera.rotation_euler=(Vector((-20,0,75))-camera.location).to_track_quat('-Z','Y').to_euler()

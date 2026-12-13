@@ -68,102 +68,13 @@ for side, sign in [('L',1),('R',-1)]:
         bones.extend([(upper,points[0],points[1],parent),(lower,points[1],points[2],upper),(foot,points[2],points[3],lower)])
 for name, head, tail, parent in bones:
     bone=arm_data.edit_bones.new(name)
-    bone.head=head; bone.tail=tail
+    bone.head=(head[0],head[1],head[2]*.82); bone.tail=(tail[0],tail[1],tail[2]*.82)
+    if name.startswith(('front_','hind_')): bone.head.y*=1.45; bone.tail.y*=1.45
     if parent: bone.parent=arm_data.edit_bones[parent]
 bpy.ops.object.mode_set(mode='OBJECT')
 rig.show_in_front=True
 
-parts=[]
-def mesh_object(name, vertices, faces, weights, face_slots):
-    mesh=bpy.data.meshes.new(name)
-    mesh.from_pydata(vertices,[],faces); mesh.update()
-    obj=bpy.data.objects.new(name,mesh)
-    bpy.context.collection.objects.link(obj)
-    for material in palettes['Marsh']: mesh.materials.append(material)
-    for face, slot in zip(mesh.polygons,face_slots): face.material_index=slot; face.use_smooth=True
-    groups={name:obj.vertex_groups.new(name=name) for name,_,_,_ in bones}
-    for index, assignment in enumerate(weights):
-        for name, weight in assignment.items():
-            if weight>0: groups[name].add([index],weight,'REPLACE')
-    parts.append(obj)
-    return obj
-
-def loft(name, rings, count=12, slots=None):
-    # ring: center, radius_y, radius_z, bone-weight dictionary
-    vertices=[]; weights=[]; faces=[]; face_slots=[]
-    for center, ry, rz, assignment in rings:
-        for j in range(count):
-            angle=2*math.pi*j/count
-            vertices.append((center[0],center[1]+math.cos(angle)*ry,center[2]+math.sin(angle)*rz))
-            weights.append(assignment)
-    faces.append(tuple(reversed(range(count)))); face_slots.append(0)
-    for i in range(len(rings)-1):
-        for j in range(count):
-            faces.append((i*count+j,i*count+(j+1)%count,(i+1)*count+(j+1)%count,(i+1)*count+j))
-            face_slots.append(slots(i,j,count) if slots else 0)
-    faces.append(tuple((len(rings)-1)*count+j for j in range(count))); face_slots.append(0)
-    return mesh_object(name,vertices,faces,weights,face_slots)
-
-body=loft('Fenrunner_Body',[
-    ((-97,0,79),7,9,{'pelvis':1}),((-82,0,83),25,26,{'pelvis':1}),
-    ((-50,0,87),34,32,{'pelvis':.75,'spine':.25}),((-12,0,89),37,33,{'pelvis':.15,'spine':.85}),
-    ((28,0,91),34,34,{'spine':.65,'chest':.35}),((58,0,94),28,29,{'chest':1}),
-    ((79,0,101),19,22,{'chest':.45,'neck':.55}),((96,0,108),15,17,{'neck':1}),
-],16,lambda i,j,n:1 if math.sin((j+.5)*2*math.pi/n)<-.25 else 2 if j in (1,6) and i in (1,3,5) else 0)
-loft('Fenrunner_Head',[
-    ((86,0,111),13,13,{'head':1}),((105,0,114),24,22,{'head':1}),
-    ((129,0,111),27,18,{'head':1}),((153,0,103),24,11,{'head':1}),((163,0,100),12,6,{'head':1}),
-],12,lambda i,j,n:2 if i==3 else 0)
-loft('Fenrunner_Jaw',[
-    ((108,0,94),15,5,{'jaw':1}),((135,0,91),24,5,{'jaw':1}),((159,0,91),17,4,{'jaw':1}),
-],10,lambda i,j,n:1)
-loft('Fenrunner_Tail',[
-    ((-88,0,78),15,16,{'pelvis':.35,'tail_01':.65}),((-112,0,72),12,12,{'tail_01':1}),
-    ((-135,2,71),9,10,{'tail_01':.4,'tail_02':.6}),((-158,4,74),6,8,{'tail_02':1}),
-    ((-183,7,82),4,7,{'tail_02':.3,'tail_03':.7}),((-215,10,91),.6,1,{'tail_03':1}),
-],10,lambda i,j,n:2 if j<3 else 0)
-
-def limb_tube(name, points, assignments):
-    vertices=[]; weights=[]; faces=[]
-    radii=[(12,12),(9,9),(6,6),(13,4)]
-    for center,(ry,rz),assignment in zip(points,radii,assignments):
-        # Limb cross sections remain horizontal; knee deformation is blended.
-        for j in range(8):
-            a=2*math.pi*j/8
-            vertices.append((center[0]+math.sin(a)*rz,center[1]+math.cos(a)*ry,center[2]))
-            weights.append(assignment)
-    faces.append(tuple(reversed(range(8))))
-    for i in range(3):
-        for j in range(8): faces.append((i*8+j,i*8+(j+1)%8,(i+1)*8+(j+1)%8,(i+1)*8+j))
-    faces.append(tuple(24+j for j in range(8)))
-    mesh_object(name,vertices,faces,weights,[0 if i<17 else 2 for i in range(len(faces))])
-
-for name,points in leg_points.items():
-    limb,side=name.split('_'); upper=f'{limb}_upper_{side}'; lower=f'{limb}_lower_{side}'; foot=f'{limb}_foot_{side}'
-    limb_tube(name,points,[{upper:1},{upper:.5,lower:.5},{lower:.65,foot:.35},{foot:1}])
-
-def ellipsoid(name, location, scale, bone, slot, segments=12, rings=8):
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=segments,ring_count=rings,location=location)
-    obj=bpy.context.object; obj.name=name; obj.scale=scale
-    bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
-    # Bake location into vertices so all joined geometry shares the rig origin.
-    bpy.ops.object.transform_apply(location=True,rotation=False,scale=False)
-    for material in palettes['Marsh']: obj.data.materials.append(material)
-    for poly in obj.data.polygons: poly.material_index=slot; poly.use_smooth=True
-    obj.vertex_groups.new(name=bone).add(list(range(len(obj.data.vertices))),1,'REPLACE')
-    parts.append(obj)
-for side,sign in [('L',1),('R',-1)]:
-    ellipsoid('Eye_'+side,(121,sign*25,122),(8,4,7),'head',4)
-    ellipsoid('Pupil_'+side,(123,sign*28,122),(3,1.2,4),'head',5)
-    ellipsoid('Nostril_'+side,(151,sign*17,108),(3,2,2),'head',5)
-    for limb,xx in [('front',79),('hind',-45)]:
-        for yy in [-7,0,7]:
-            ellipsoid(f'Claw_{limb}_{side}_{yy}',(xx+8,sign*32+yy,7),(6,2,2),f'{limb}_foot_{side}',6,8,4)
-for index,x in enumerate([-76,-52,-26,1,27,51]):
-    z=114 if x<0 else 123
-    bone='pelvis' if x<-40 else 'spine' if x<30 else 'chest'
-    verts=[(x-10,-3,z),(x+10,-3,z),(x+3,0,z+23),(x-10,3,z),(x+10,3,z)]
-    mesh_object('ReedFin_'+str(index),verts,[(0,1,2),(3,2,4),(0,2,3),(1,4,2),(0,3,4,1)],[{bone:1}]*5,[3]*5)
+exec(compile((ROOT/'Scripts'/'anatomy.py').read_text(),str(ROOT/'Scripts'/'anatomy.py'),'exec'))
 
 bpy.ops.object.select_all(action='DESELECT')
 for obj in parts: obj.select_set(True)
@@ -250,7 +161,7 @@ for vertex in mesh.data.vertices:
 report={'name':'Fenrunner','blender_version':bpy.app.version_string,'unit':'centimeters',
     'vertices':len(mesh.data.vertices),'triangles':triangles,'uv_channels':len(mesh.data.uv_layers),'bones':[b.name for b in rig.data.bones],
     'material_slots':SLOTS,'palettes':COLORS,'animations':{name:{'fps':24,'frames':duration,'seconds':duration/24,'in_place':True,'loop':name!='Bite'} for name,(duration,_) in clips.items()},
-    'unweighted_or_unnormalized_vertices':weight_errors,'external_assets':[]}
+    'unweighted_or_unnormalized_vertices':weight_errors,'external_assets':[],'textures':{'resolution':2048,'maps':['Albedo','Normal','Roughness'],'authorship':'original deterministic periodic skin synthesis'}}
 (EXPORT/'asset-manifest.json').write_text(json.dumps(report,indent=2)+'\n')
 if weight_errors: raise RuntimeError('Invalid skin weights')
 print(f'FENRUNNER_ASSETS_READY vertices={len(mesh.data.vertices)} triangles={triangles} bones={len(rig.data.bones)}')

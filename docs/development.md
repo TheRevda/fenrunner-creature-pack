@@ -22,4 +22,12 @@ The first cooked visual run showed a second problem: assigned palette assets ren
 
 The gaits need a foot-contact polish pass and a blend space rather than hard clip switches. A control rig, proper skin textures, LODs, physics tuning and networking are unfinished. Unreal currently reconstructs the FBX bind pose during import; a cleaner interchange setup is another useful next task. These limits are part of the project, not hidden behind the showcase renders.
 
-This project was produced , including code-generated geometry and animation. The work is current and its history uses real dates. It should be reviewed as an inspectable learning project, not a claim of previous professional modding experience or private SDK access.
+The included scripts generate the geometry and animation. This is an inspectable learning project with current work and real development dates; it does not establish prior professional experience or private SDK access.
+
+## Amphibian redesign and expedition — 0.2
+
+The 2,400-triangle silhouette was replaced with a 34,640-triangle amphibian surface. Smooth cross-sections define the trunk and skull, oriented tubes define muscular limbs, voxel remeshing joins the skin, and inverse-distance transfer restores normalized rig weights. Splayed toes, small teeth, eye ridges and glands add anatomy without relying on stock primitive shapes for the creature body. Original periodic noise produces the PBR maps; no downloaded creature or texture assets are used.
+
+The gameplay now has a complete short objective: scent, gather three distinct caches, return and deliver. Sprinting spends stamina and exhaustion changes movement speed. A stationary territorial hazard telegraphs its strike; evading has a resource cost, cooldown and limited protection. A speed blend space smooths locomotion, while the original bite data assets remain editable.
+
+A guided tour applies movement and actions to the real character. It does not set the objective directly or substitute a prerecorded animation for gameplay. Native checks separately exercise range rejection, duplicate harvest rejection, delivery, health, protection expiry and resource recovery. Production foot contacts, LODs, water movement and navigating enemy behavior still need work.

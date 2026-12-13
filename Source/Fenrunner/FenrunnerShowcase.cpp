@@ -2,6 +2,12 @@
 #include "FenrunnerCharacter.h"
 #include "Animation/AnimSequence.h"
 #include "Components/DirectionalLightComponent.h"
+#include "Components/ExponentialHeightFogComponent.h"
+#include "Components/SkyLightComponent.h"
+#include "Engine/ExponentialHeightFog.h"
+#include "Engine/SkyLight.h"
+#include "DrawDebugHelpers.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
@@ -28,21 +34,21 @@
 
 AFenrunnerDummy::AFenrunnerDummy() {
     Body=CreateDefaultSubobject<UStaticMeshComponent>(TEXT("TrainingPost")); SetRootComponent(Body);
-    static ConstructorHelpers::FObjectFinder<UStaticMesh> Shape(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
-    Body->SetStaticMesh(Shape.Object); Body->SetRelativeScale3D(FVector(.8f,.8f,1.2f)); Body->SetCollisionProfileName(TEXT("BlockAll"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> Shape(TEXT("/Game/Fenrunner/Habitat/SM_TrainingSnag.SM_TrainingSnag"));
+    Body->SetStaticMesh(Shape.Object); Body->SetRelativeScale3D(FVector(1.1f,1.1f,1.f)); Body->SetCollisionProfileName(TEXT("BlockAll"));
     Label=CreateDefaultSubobject<UTextRenderComponent>(TEXT("TargetLabel")); Label->SetupAttachment(Body);
     Label->SetRelativeLocation(FVector(0,0,110)); Label->SetRelativeRotation(FRotator(0,180,0));
     Label->SetWorldSize(19); Label->SetHorizontalAlignment(EHTA_Center);
-    Label->SetText(FText::FromString(TEXT("TRAINING POST 150 / 150")));
+    Label->SetText(FText::FromString(TEXT("TERRITORIAL SNAG 150 / 150")));
 }
 void AFenrunnerDummy::Hit(float Damage) {
     Health=FMath::Max(0.f,Health-Damage);
-    Label->SetText(FText::FromString(FString::Printf(TEXT("TRAINING POST %.0f / 150"),Health)));
+    Label->SetText(FText::FromString(FString::Printf(TEXT("TERRITORIAL SNAG %.0f / 150"),Health)));
     Label->SetTextRenderColor(Health>0 ? FColor(255,210,125) : FColor(100,240,170));
 }
 
 AFenrunnerShowcase::AFenrunnerShowcase() {
-    DefaultPawnClass=AFenrunnerCharacter::StaticClass(); HUDClass=AFenrunnerHUD::StaticClass();
+    PrimaryActorTick.bCanEverTick=true; DefaultPawnClass=AFenrunnerCharacter::StaticClass(); HUDClass=AFenrunnerHUD::StaticClass();
     if(FPackageName::DoesPackageExist(TEXT("/Game/Fenrunner/Blueprints/BP_Fenrunner")))
         if(UClass* Blueprint=LoadClass<APawn>(nullptr,TEXT("/Game/Fenrunner/Blueprints/BP_Fenrunner.BP_Fenrunner_C"))) DefaultPawnClass=Blueprint;
 }
@@ -56,17 +62,13 @@ void AFenrunnerShowcase::BeginPlay() {
         Component->SetStaticMesh(Cube); Component->SetWorldScale3D(Scale); Component->SetCollisionProfileName(TEXT("BlockAll"));
         if(Base) { auto* Mat=UMaterialInstanceDynamic::Create(Base,Actor); Mat->SetVectorParameterValue(TEXT("Tint"),Color); Component->SetMaterial(0,Mat); }
     };
-    Block(FVector(200,0,-20),FVector(28,24,.4f),FLinearColor(.08f,.12f,.15f));
-    for(int Side:{-1,1}) {
-        Block(FVector(200,Side*1200,80),FVector(28,.15f,1.6f),FLinearColor(.15f,.25f,.29f));
-        Block(FVector(200+Side*1400,0,80),FVector(.15f,24,1.6f),FLinearColor(.15f,.25f,.29f));
-    }
+#include "MarshHabitat.inl"
     const TCHAR* Clips[]={TEXT("Idle"),TEXT("Walk"),TEXT("Run"),TEXT("Bite")};
     const TCHAR* Slots[]={TEXT("Body"),TEXT("Belly"),TEXT("Markings"),TEXT("Fins"),TEXT("Eye"),TEXT("Pupil"),TEXT("Claw")};
     USkeletalMesh* Mesh=LoadObject<USkeletalMesh>(nullptr,TEXT("/Game/Fenrunner/Meshes/SK_Fenrunner.SK_Fenrunner"));
     for(int Index=0;Index<4;++Index) {
-        const FVector P(-100+(Index%2)*650,Index<2 ? -650 : 650,20);
-        Block(P-FVector(0,0,10),FVector(5.5f,3.2f,.2f),FLinearColor(.18f,.28f,.30f));
+        const FVector P(-600+(Index%2)*650,Index<2 ? -1000 : 1000,4);
+
         auto* Actor=GetWorld()->SpawnActor<ASkeletalMeshActor>(P-FVector(0,0,5),FRotator(0,Index<2 ? 90 : -90,0));
         auto* Component=Actor->GetSkeletalMeshComponent(); Component->SetSkeletalMesh(Mesh); Component->SetCollisionEnabled(ECollisionEnabled::NoCollision);
         const FString ClipPath=FString::Printf(TEXT("/Game/Fenrunner/Animations/A_Fenrunner_%s.A_Fenrunner_%s"),Clips[Index],Clips[Index]);
@@ -80,7 +82,11 @@ void AFenrunnerShowcase::BeginPlay() {
         Text->GetTextRender()->SetText(FText::FromString(FString::Printf(TEXT("%s / %s"),Clips[Index],Palette)));
         Text->GetTextRender()->SetWorldSize(28); Text->GetTextRender()->SetHorizontalAlignment(EHTA_Center);
     }
-    Dummy=GetWorld()->SpawnActor<AFenrunnerDummy>(FVector(260,0,60),FRotator::ZeroRotator);
+    Dummy=GetWorld()->SpawnActor<AFenrunnerDummy>(FVector(260,0,0),FRotator::ZeroRotator);
+    if(Base) { auto* Wood=UMaterialInstanceDynamic::Create(Base,Dummy); Wood->SetVectorParameterValue(TEXT("Tint"),FLinearColor(.22f,.14f,.075f)); Dummy->Body->SetMaterial(0,Wood); }
+    bTour=FParse::Param(FCommandLine::Get(),TEXT("FenrunnerTour")); bOrbit=FParse::Param(FCommandLine::Get(),TEXT("FenrunnerOrbit"));
+    auto* Fog=GetWorld()->SpawnActor<AExponentialHeightFog>(); Fog->GetComponent()->SetFogDensity(.015f); Fog->GetComponent()->SetFogInscatteringColor(FLinearColor(.30f,.40f,.37f));
+    auto* Sky=GetWorld()->SpawnActor<ASkyLight>(); Sky->GetLightComponent()->SetMobility(EComponentMobility::Movable); Sky->GetLightComponent()->SetIntensity(1.3f);
     ADirectionalLight* Key=GetWorld()->SpawnActor<ADirectionalLight>(FVector(0,0,500),FRotator(-45,-35,0));
     Key->GetLightComponent()->SetMobility(EComponentMobility::Movable); Key->GetLightComponent()->SetIntensity(4);
     ADirectionalLight* Fill=GetWorld()->SpawnActor<ADirectionalLight>(FVector(0,0,500),FRotator(-30,140,0));
@@ -116,6 +122,7 @@ void AFenrunnerShowcase::ValidatePack() {
                 Check(Clip && Clip->GetSkeleton()==Player->CreatureMesh->GetSkeleton() && Clip->GetPlayLength()>.5f,TEXT("animation shares creature skeleton and has duration"));
         }
         Check(Player->BiteAbility && Player->DashAbility && Player->BiteAbility!=Player->DashAbility,TEXT("two editable ability data assets assigned"));
+        Check(Player->Locomotion && Player->Locomotion->GetBlendSamples().Num()==3 && Player->Locomotion->GetSkeleton()==Player->CreatureMesh->GetSkeleton(),TEXT("cooked locomotion blend space has idle walk run samples on creature skeleton"));
         auto* Before=Player->GetMesh()->GetMaterial(0); Player->SwapSkin();
         Check(Player->bSunset && Player->GetMesh()->GetMaterial(0)!=Before,TEXT("skin swap applies sunset material"));
         Check(Player->GetMesh()->GetMaterial(0) && Player->GetMesh()->GetMaterial(0)->CheckMaterialUsage_Concurrent(MATUSAGE_SkeletalMesh),TEXT("cooked palette material supports skeletal rendering"));
@@ -128,22 +135,13 @@ void AFenrunnerShowcase::ValidatePack() {
         Check(Dummy->Health==126,TEXT("delayed bite applies configured damage to target"));
         Player->ResetShowcase();
         Check(Player->Stamina==100 && Dummy->Health==150,TEXT("reset restores target and resource"));
+#include "ExpeditionChecks.inl"
     }
-    const FString Report=FString::Printf(TEXT("{\"engine\":\"5.7.4\",\"imported_bones\":%d,\"failures\":%d,\"checks\":\"mesh, skeleton, clips, palettes, Blueprint defaults, ability activation and impact\"}\n"),Bones,Failures);
+    const FString Report=FString::Printf(TEXT("{\"engine\":\"5.7.4\",\"imported_bones\":%d,\"failures\":%d,\"checks\":\"mesh, skeleton, clips, PBR palettes, locomotion blend space, abilities, scent, evade, exhaustion, gathering, delivery and reset\"}\n"),Bones,Failures);
     FFileHelper::SaveStringToFile(Report,*(FPaths::ProjectSavedDir()/TEXT("fenrunner-validation.json")));
     UE_LOG(LogTemp,Display,TEXT("FENRUNNER_RESULT failures=%d bones=%d"),Failures,Bones);
     FPlatformMisc::RequestExitWithStatus(false,Failures ? 1 : 0);
 #endif
 }
 
-void AFenrunnerHUD::DrawHUD() {
-    Super::DrawHUD(); if(!Canvas) return;
-    auto* Player=Cast<AFenrunnerCharacter>(UGameplayStatics::GetPlayerCharacter(this,0)); if(!Player) return;
-    DrawRect(FLinearColor(.015f,.025f,.04f,.9f),0,0,Canvas->SizeX,100);
-    DrawText(TEXT("FENRUNNER / ORIGINAL CREATURE CONTENT PACK"),FLinearColor(.95f,.76f,.4f),24,16,GEngine->GetMediumFont(),1.15f);
-    DrawText(TEXT("WASD move | Mouse look | Shift run | J/LMB bite | K dash bite | P skin | R reset"),FLinearColor::White,24,50,GEngine->GetMediumFont(),.8f);
-    DrawText(TEXT("Idle / Walk / Run / Bite gallery | Blueprint-editable creature and ability assets"),FLinearColor(.4f,.85f,.75f),24,74,GEngine->GetMediumFont(),.8f);
-    DrawRect(FLinearColor(.015f,.025f,.04f,.92f),20,Canvas->SizeY-110,Canvas->SizeX-40,92);
-    DrawText(FString::Printf(TEXT("STAMINA %.0f / 100    J %.1fs    K %.1fs    SKIN %s"),Player->Stamina,Player->CooldownFor(Player->BiteAbility),Player->CooldownFor(Player->DashAbility),Player->bSunset ? TEXT("SUNSET") : TEXT("MARSH")),FLinearColor::White,36,Canvas->SizeY-94,GEngine->GetMediumFont());
-    DrawText(Player->LastAction,FLinearColor(.4f,.85f,.75f),36,Canvas->SizeY-58,GEngine->GetMediumFont(),.85f);
-}
+#include "HabitatGameplay.inl"

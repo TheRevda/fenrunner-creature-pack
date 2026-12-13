@@ -4,12 +4,26 @@ These complement Blender/Unreal validation; they cannot render or evaluate a rig
 """
 import json
 import math
+import struct
 from pathlib import Path
 import unittest
 
 ROOT=Path(__file__).resolve().parents[1]
 
 class AssetContract(unittest.TestCase):
+    def test_original_pbr_maps_and_habitat(self):
+        import hashlib
+        hashes=[]
+        for name in ['Albedo','Normal','Roughness']:
+            data=(ROOT/'SourceAssets/Textures'/f'T_Amphibian_{name}.png').read_bytes()
+            self.assertEqual(data[:8],b'\x89PNG\r\n\x1a\n')
+            self.assertEqual(struct.unpack('>II',data[16:24]),(2048,2048))
+            hashes.append(hashlib.sha256(data).hexdigest())
+        self.assertEqual(len(set(hashes)),3)
+        for name in ['SM_MarshTerrain','SM_ReedCluster','SM_MarshRock','SM_TrainingSnag','SM_WaterSheet']:
+            self.assertTrue((ROOT/'Exports'/f'{name}.fbx').read_bytes().startswith(b'Kaydara FBX Binary'))
+            self.assertTrue((ROOT/'Content/Fenrunner/Habitat'/f'{name}.uasset').is_file())
+
     def test_exports_are_binary_fbx(self):
         for name in ['SK_Fenrunner','A_Fenrunner_Idle','A_Fenrunner_Walk','A_Fenrunner_Run','A_Fenrunner_Bite']:
             with self.subTest(asset=name):
@@ -20,7 +34,7 @@ class AssetContract(unittest.TestCase):
     def test_source_and_normalized_weights(self):
         self.assertTrue((ROOT/'SourceAssets'/'Fenrunner.blend').read_bytes().startswith(b'BLENDER'))
         manifest=json.loads((ROOT/'Exports'/'asset-manifest.json').read_text())
-        self.assertEqual(manifest['triangles'],2400)
+        self.assertTrue(25000 <= manifest['triangles'] <= 55000)
         self.assertEqual(manifest['unweighted_or_unnormalized_vertices'],[])
         self.assertEqual(manifest['uv_channels'],1)
         self.assertEqual(len(manifest['bones']),len(set(manifest['bones'])))

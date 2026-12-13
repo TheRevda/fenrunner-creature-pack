@@ -9,10 +9,28 @@ FENRUNNER_CHECK PASS animation shares creature skeleton and has duration
 FENRUNNER_CHECK PASS animation shares creature skeleton and has duration
 FENRUNNER_CHECK PASS animation shares creature skeleton and has duration
 FENRUNNER_CHECK PASS two editable ability data assets assigned
+FENRUNNER_CHECK PASS cooked locomotion blend space has idle walk run samples on creature skeleton
 FENRUNNER_CHECK PASS skin swap applies sunset material
 FENRUNNER_CHECK PASS cooked palette material supports skeletal rendering
 FENRUNNER_CHECK PASS bite spends configured cost and waits for impact
 FENRUNNER_CHECK PASS active attack rejects repeated activation
 FENRUNNER_CHECK PASS delayed bite applies configured damage to target
 FENRUNNER_CHECK PASS reset restores target and resource
+FENRUNNER_CHECK PASS scent spends resource and reveals caches
+FENRUNNER_CHECK PASS scent cooldown rejects repeats
+FENRUNNER_CHECK PASS evade spends stamina and opens protection window
+FENRUNNER_CHECK PASS evade protects against strike
+FENRUNNER_CHECK PASS evade cooldown rejects repeats
+FENRUNNER_CHECK PASS strike damages after protection expires
+FENRUNNER_CHECK PASS moving sprint drains stamina to exhaustion
+FENRUNNER_CHECK PASS rest recovers stamina and clears exhaustion
+FENRUNNER_CHECK PASS distant interaction cannot harvest
+FENRUNNER_CHECK PASS empty expedition cannot complete
+FENRUNNER_CHECK PASS each cache can be harvested once
+FENRUNNER_CHECK PASS each cache can be harvested once
+FENRUNNER_CHECK PASS each cache can be harvested once
+FENRUNNER_CHECK PASS food must be delivered to complete
+FENRUNNER_CHECK PASS nest delivery completes expedition
+FENRUNNER_CHECK PASS reset restores caches and objective
+FENRUNNER_CHECK PASS defeated creature cannot scent or gather
 FENRUNNER_RESULT failures=0 bones=23

@@ -23,6 +23,17 @@ public:
     AFenrunnerShowcase();
     virtual void BeginPlay() override;
     UPROPERTY() TObjectPtr<AFenrunnerDummy> Dummy;
+    virtual void Tick(float Dt) override;
+    UPROPERTY() TArray<TObjectPtr<class AStaticMeshActor>> Food;
+    TArray<bool> Collected;
+    FVector Nest=FVector(-200,0,0);
+    int Samples=0; bool bComplete=false;
+    float ThreatWindup=0,ThreatCooldown=2,WarningFlash=0,TourTime=0;
+    int TourStep=0; bool bTour=false,bOrbit=false;
+    FString Objective() const;
+    void Interact(class AFenrunnerCharacter* Player);
+    void ResetExpedition();
+    void StartTour();
 private:
     void ValidatePack();
 };
@@ -32,4 +43,5 @@ class FENRUNNER_API AFenrunnerHUD : public AHUD {
     GENERATED_BODY()
 public:
     virtual void DrawHUD() override;
+    virtual void NotifyHitBoxClick(FName BoxName) override;
 };

@@ -2,23 +2,28 @@
 
 [![Asset contract](https://github.com/TheRevda/fenrunner-creature-pack/actions/workflows/assets.yml/badge.svg)](https://github.com/TheRevda/fenrunner-creature-pack/actions/workflows/assets.yml)
 
-An original stylized marsh creature, taken from a procedural Blender model through rigging, animation, FBX export and an interactive Unreal showcase.
+An original amphibian predator with editable Blender anatomy, textured skin, skeletal animation and a playable Unreal marsh expedition.
 
 ![Original Fenrunner, marsh palette, rendered from the editable Blender source](docs/images/fenrunner-marsh.png)
 
-**[Download the Windows showcase and source asset pack](https://github.com/TheRevda/fenrunner-creature-pack/releases/tag/v0.1.0)** · [Import and editing guide](docs/workflow.md) · [Design and development notes](docs/development.md)
+**[Download the Windows showcase and source asset pack](https://github.com/TheRevda/fenrunner-creature-pack/releases/tag/v0.2.0)** Â· [Import and editing guide](docs/workflow.md) Â· [Design and development notes](docs/development.md)
 
-The source includes the editable `.blend`, generating scripts, UVs, skin weights, four animation clips, two material palettes, Unreal assets, actual Blueprint subclasses and typed ability data assets. The project is; the files and validation results are included so its behavior can be inspected.
+The source includes the editable `.blend`, generating scripts, UVs, skin weights, four animation clips, two material palettes, Unreal assets, actual Blueprint subclasses and typed ability data assets.
+This independent Unreal content pack demonstrates creature-modding workflows. Integration with the Path of Titans Dev Kit remains pending approved access and has not been tested.
 
-This is an independent Unreal content pack demonstrating workflows relevant to creature modding. ** and has not been tested in its Dev Kit.** Integration with that SDK remains pending approved access. 
+## Videos
 
-## Marsh walk demo
+[Model review — Blender turntable, 10 seconds](docs/videos/Fenrunner-ModelReview.mp4) · [Gameplay — packaged Unreal guided expedition](docs/videos/Fenrunner-Gameplay.mp4)
 
-[Watch the rendered marsh walk (MP4)](https://raw.githubusercontent.com/TheRevda/fenrunner-creature-pack/main/docs/images/marsh-walk.mp4) · [Render script](Scripts/marsh_study.py)
+The turntable is an asset-review render. The gameplay video is a recording of the Windows build; the on-screen Guided Demo label identifies automated movement through the actual game systems.
+
+## Earlier marsh walk study
+
+[Watch the rendered marsh walk (MP4)](https://raw.githubusercontent.com/TheRevda/fenrunner-creature-pack/main/docs/images/marsh-walk.mp4) Â· [Render script](Scripts/marsh_study.py)
 
 ![Fenrunner walking through the sedge banks](docs/images/marsh-walk.jpg)
 
-A three-second Blender lighting and material study using the original walk cycle. The creature has a subdivided silhouette, mottled hide and fine scale relief. Procedural sedges and peat water frame the crossing. The downloadable Unreal build uses the earlier materials.
+A three-second Blender lighting and material study using the original walk cycle. The creature has a subdivided silhouette, mottled hide and fine scale relief. Procedural sedges and peat water frame the crossing. This older study predates the 0.2 amphibian redesign; the current Windows download uses the new PBR skin and geometry.
 
 To reproduce, generate the source blend as described below, then run `blender -b SourceAssets/Fenrunner.blend -P Scripts/marsh_study.py` from the project root. Encode the resulting frames with `ffmpeg -framerate 12 -i MarshDemoFrames/%03d.png -c:v libx264 -pix_fmt yuv420p marsh-walk.mp4`.
 
@@ -26,7 +31,7 @@ To reproduce, generate the source blend as described below, then run `blender -b
 
 | Asset | Details |
 | --- | --- |
-| Mesh | 1,264 source vertices, 2,400 triangles, one UV channel, seven material regions |
+| Mesh | 18,062 source vertices, 34,640 triangles, one UV channel, seven material regions |
 | Rig | 22 FK deform bones; Unreal imports an additional FBX armature wrapper root |
 | Idle | 2-second loop |
 | Walk | 1-second in-place loop |
@@ -35,9 +40,11 @@ To reproduce, generate the source blend as described below, then run `blender -b
 | Skins | Marsh and Sunset material palettes; shared mesh, skeleton and UVs |
 | Blueprints | `BP_Fenrunner` and `BP_Fenrunner_Sunset`, with editable mesh, clips, palettes and ability references |
 | Ability assets | `DA_Bite` and `DA_Dash`, with damage, cost, cooldown, reach and impact delay |
-| Showcase | Controllable creature, animation gallery and a training post with health |
+| Expedition | Three caches, scent tracking, one-time gathering, nest delivery, health, evade and exhaustion |
+| Locomotion | Speed-driven idle/walk/run blend space |
+| Habitat | Five original Blender meshes: terrain, reeds, rock, snag and water sheet |
 
-The palettes use material colors rather than painted textures. The source UVs leave room for a later texture pass.
+Both palettes use original **2048 × 2048 albedo, tangent normal and roughness maps**. The skin has mottling, pores, varied roughness and damp highlights. The trunk, tail, skull and limbs share a remeshed organic surface; the jaw, eyes, teeth, glands and digits are separate deforming details.
 
 ![Sunset palette, rendered from the same source mesh](docs/images/fenrunner-sunset.png)
 
@@ -47,16 +54,20 @@ Extract the complete Windows ZIP and run `Windows/Fenrunner.exe`. Keep all accom
 
 | Input | Action |
 | --- | --- |
-| WASD / mouse | Move / look |
-| Shift | Run and switch to the run clip |
+| WASD / Tab / mouse | Move; Tab toggles cursor and mouse look |
+| Shift | Sprint; sustained movement drains stamina and can cause exhaustion |
 | J or left mouse | Reed Bite: 15 stamina, 24 damage, 1-second cooldown |
 | K | Rush Bite: 28 stamina, 38 damage, 4-second cooldown |
 | P | Swap Marsh / Sunset palette |
-| R | Reset stamina, cooldowns and training-post health |
+| Q | Scent pulse reveals uncollected caches for eight seconds |
+| E | Gather a nearby cache or deliver all three at the nest |
+| Space | Evade; costs stamina and grants 0.4 seconds of protection |
+| R | Reset expedition, health, stamina, caches and target |
+| Guided Tour button | Run an automated demonstration of the real expedition |
 
-The gallery loops all four clips on separate displays. Attacks play the bite clip and resolve a forward collision sweep after the configured impact delay. Rush Bite adds movement; it is a simple showcase ability, not an implementation of a proprietary game ability system.
+Collect three food caches and bring them back to the pale nest ring. A territorial snag warns with an amber ring before a short-range strike. Leave its reach or evade before impact. This is a stationary hazard, not a navigating enemy. The gallery still loops all four clips on separate displays. Attacks play the bite clip and resolve a forward collision sweep after the configured impact delay. Rush Bite adds movement; it is a simple showcase ability, not an implementation of a proprietary game ability system.
 
-![Actual packaged Unreal showcase: animated gallery, bite damage and palette changes](docs/images/unreal-showcase.gif)
+![Earlier 0.1 packaged showcase, before the amphibian redesign](docs/images/unreal-showcase.gif)
 
 This is a low-frame-rate capture of the running Windows build, with capture timing preserved. It is separate from the Blender studio renders above. Keyboard bites, 24/38 damage on the training post, reset, and visible palette swapping were checked in this build.
 
@@ -66,6 +77,7 @@ Blender 4.5.17 LTS was used. From this repository, replace `blender` with its ex
 
 ```console
 blender --background --factory-startup --python-exit-code 1 --python Scripts/build_creature.py
+blender --background --factory-startup --python-exit-code 1 --python Scripts/build_habitat.py
 blender --background --factory-startup --python-exit-code 1 --python Scripts/verify_fbx.py
 blender --background --factory-startup --python-exit-code 1 --python Scripts/render_creature.py
 ```
@@ -89,8 +101,8 @@ Pass `-EngineRoot` for another engine location. The content step imports FBX usi
 python -m unittest discover -s Tests -v
 ```
 
-CI checks the portable asset contract on Windows and Linux. Blender round-trip and Unreal import/package checks are local workflows; CI does not run either application. All 17 packaged assertions pass. Machine-readable results and the filtered Unreal check log live in `Exports`. See [the validation record](docs/validation.md).
+CI checks the portable asset contract on Windows and Linux. Blender round-trip and Unreal import/package checks are local workflows; CI does not run either application. All 35 packaged assertions pass, including scent, evade, health, sprint exhaustion, unique gathering, delivery and reset. Machine-readable results and the filtered Unreal check log live in `Exports`. See [the validation record](docs/validation.md).
 
-This is a low-poly prototype rig, with no IK, foot locking, retarget setup, authored animation Blueprint, texture painting, LOD chain, networking or platform certification. Movement currently switches single animation clips rather than blending them. Mesh parts form overlapping islands rather than a single watertight sculpt.
+The model is a detailed procedural prototype with an FK rig. Foot locking, terrain IK, production retopology, LODs, networking, persistence and platform certification are unfinished. Idle/walk/run blend by speed; bite is a separate sequence. The organic body is connected, while anatomical details remain separate mesh islands. Water is visual dressing over simple collision, not a swimming system.
 
 Unreal reconstructs the FBX mesh bind pose during import and reports three related warnings. The imported skeleton, animation ownership, material slots and scale are checked afterward; that does not prove the asset will import without adjustments into another engine or Dev Kit. See [the workflow notes](docs/workflow.md) for the exact current scope.

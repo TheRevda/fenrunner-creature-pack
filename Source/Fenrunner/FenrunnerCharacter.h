@@ -2,7 +2,16 @@
 #include "CoreMinimal.h"
 #include "Engine/DataAsset.h"
 #include "GameFramework/Character.h"
+#include "Animation/BlendSpace1D.h"
+#include "Kismet/BlueprintFunctionLibrary.h"
 #include "FenrunnerCharacter.generated.h"
+
+UCLASS()
+class FENRUNNER_API UFenrunnerContentLibrary : public UBlueprintFunctionLibrary {
+GENERATED_BODY()
+public:
+UFUNCTION(BlueprintCallable,Category="Authoring") static void Configure(UBlendSpace1D* Space,class UAnimSequence* Idle,class UAnimSequence* Walk,class UAnimSequence* Run);
+};
 
 UCLASS(BlueprintType)
 class FENRUNNER_API UFenrunnerAbility : public UDataAsset {
@@ -33,7 +42,20 @@ public:
     UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="Creature|Abilities") TObjectPtr<UFenrunnerAbility> BiteAbility;
     UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="Creature|Abilities") TObjectPtr<UFenrunnerAbility> DashAbility;
     UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="Creature|Skin") bool bSunset=false;
+    UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="Creature|Assets") TObjectPtr<UBlendSpace1D> Locomotion;
     UPROPERTY(BlueprintReadOnly,Category="Creature") float Stamina=100;
+    UPROPERTY(BlueprintReadOnly,Category="Creature") float Health=100;
+    UPROPERTY(BlueprintReadOnly,Category="Creature") float ScentRemaining=0;
+    UPROPERTY(BlueprintReadOnly,Category="Creature") float ScentCooldown=0;
+    UPROPERTY(BlueprintReadOnly,Category="Creature") float DodgeRemaining=0;
+    UPROPERTY(BlueprintReadOnly,Category="Creature") float DodgeCooldown=0;
+    UPROPERTY(BlueprintReadOnly,Category="Creature") bool bExhausted=false;
+    UFUNCTION(BlueprintCallable,Category="Creature") void Scent();
+    UFUNCTION(BlueprintCallable,Category="Creature") void Dodge();
+    UFUNCTION(BlueprintCallable,Category="Creature") void Interact();
+    UFUNCTION(BlueprintCallable,Category="Creature") void SetSprinting(bool Value) { bSprint=Value; }
+    void ReceiveThreat(float Damage);
+    void ToggleCursor();
     UPROPERTY(BlueprintReadOnly,Category="Creature") FString LastAction=TEXT("Explore the animation gallery. J: bite | K: dash bite | P: skin");
     UFUNCTION(BlueprintCallable,Category="Creature") void UseBite();
     UFUNCTION(BlueprintCallable,Category="Creature") void UseDash();
@@ -49,6 +71,9 @@ private:
     float ImpactRemaining=0;
     float AttackRemaining=0;
     bool bSprint=false;
+    float RecoveryDelay=0;
+    float SmoothedSpeed=0;
+    bool bLocomotionPlaying=false;
     void TryAbility(UFenrunnerAbility* Ability);
     void ApplySkin();
     void Forward(float Value);

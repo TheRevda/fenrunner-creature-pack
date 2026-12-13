@@ -4,36 +4,36 @@
     "Idle": {
       "start": 2,
       "end": 50,
-      "pose_delta": 7.404247522354126,
+      "pose_delta": 7.4042649269104,
       "loop_pose_error": 0.0,
       "horizontal_root_drift": 0.0
     },
     "Walk": {
       "start": 2,
       "end": 26,
-      "pose_delta": 41.39094543457031,
+      "pose_delta": 34.36454391479492,
       "loop_pose_error": 0.0,
       "horizontal_root_drift": 0.0
     },
     "Run": {
       "start": 2,
       "end": 18,
-      "pose_delta": 21.872634887695312,
+      "pose_delta": 18.551036834716797,
       "loop_pose_error": 0.0,
       "horizontal_root_drift": 0.0
     },
     "Bite": {
       "start": 2,
       "end": 20,
-      "pose_delta": 17.237112045288086,
+      "pose_delta": 17.237143516540527,
       "loop_pose_error": 0.0,
       "horizontal_root_drift": 0.0
     }
   },
   "failures": [],
   "mesh": {
-    "triangles": 2400,
-    "vertices": 1264,
+    "triangles": 34640,
+    "vertices": 18062,
     "bones": 22,
     "uv_channels": 1,
     "invalid_weights": 0
