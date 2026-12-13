@@ -1,5 +1,6 @@
 #include "FenrunnerCharacter.h"
 #include "FenrunnerShowcase.h"
+#include "MireclawEnemy.h"
 #include "Animation/AnimSequence.h"
 #include "Animation/AnimSingleNodeInstance.h"
 #include "Camera/CameraComponent.h"
@@ -7,6 +8,7 @@
 #include "Components/InputComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/World.h"
+#include "Engine/SkeletalMesh.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/SpringArmComponent.h"
@@ -21,11 +23,12 @@ AFenrunnerCharacter::AFenrunnerCharacter() {
     Arm->TargetArmLength=650; Arm->SocketOffset=FVector(0,0,30); Arm->bUsePawnControlRotation=true;
     Camera=CreateDefaultSubobject<UCameraComponent>(TEXT("Camera")); Camera->SetupAttachment(Arm);
     bUseControllerRotationYaw=false; GetCharacterMovement()->bOrientRotationToMovement=true; GetCharacterMovement()->RotationRate=FRotator(0,260,0);
-    GetCharacterMovement()->MaxWalkSpeed=230;
+    GetCharacterMovement()->MaxWalkSpeed=160;
 }
 void AFenrunnerCharacter::BeginPlay() {
     Super::BeginPlay();
     GetMesh()->SetSkeletalMesh(CreatureMesh);
+    if(CreatureMesh) GetMesh()->SetRelativeLocation(FVector(0,0,-GetCapsuleComponent()->GetUnscaledCapsuleHalfHeight()-CreatureMesh->GetBounds().GetBox().Min.Z));
     GetMesh()->SetAnimationMode(EAnimationMode::AnimationSingleNode);
     GetMesh()->PlayAnimation(Locomotion ? static_cast<UAnimationAsset*>(Locomotion.Get()) : IdleAnimation.Get(),true); CurrentAnimation=IdleAnimation; bLocomotionPlaying=Locomotion!=nullptr;
     ApplySkin();
@@ -43,7 +46,7 @@ void AFenrunnerCharacter::Tick(float Dt) {
     if(Stamina<=0) bExhausted=true;
     if(Stamina>=25) bExhausted=false;
     for(auto& Pair:Cooldowns) Pair.Value=FMath::Max(0.f,Pair.Value-Dt);
-    GetCharacterMovement()->MaxWalkSpeed=Health<=0 ? 0.f : Running ? 470.f : bExhausted ? 155.f : 230.f;
+    GetCharacterMovement()->MaxWalkSpeed=Health<=0 ? 0.f : AttackRemaining>0 ? 60.f : Running ? 360.f : bExhausted ? 110.f : 160.f;
     if(PendingAbility) {
         ImpactRemaining-=Dt;
         if(ImpactRemaining<=0) {
@@ -53,7 +56,8 @@ void AFenrunnerCharacter::Tick(float Dt) {
             const FVector End=GetActorLocation()+GetActorForwardVector()*PendingAbility->Reach;
             GetWorld()->SweepSingleByChannel(Hit,Start,End,FQuat::Identity,ECC_Visibility,FCollisionShape::MakeSphere(35),Query);
             if(AFenrunnerDummy* Target=Cast<AFenrunnerDummy>(Hit.GetActor())) { Target->Hit(PendingAbility->Damage); LastAction=FString::Printf(TEXT("%s hit: %.0f damage"),*PendingAbility->DisplayName,PendingAbility->Damage); }
-            else LastAction=PendingAbility->DisplayName+TEXT(" missed. Move closer and face the training post.");
+            else if(auto* Enemy=Cast<AMireclawEnemy>(Hit.GetActor())) { Enemy->ReceiveDamage(PendingAbility->Damage); LastAction=Enemy->Health>0 ? TEXT("Mireclaw hit. Watch its pincers and recover stamina.") : TEXT("Mireclaw defeated."); }
+            else LastAction=PendingAbility->DisplayName+TEXT(" missed. Face the target and close the distance.");
             PendingAbility=nullptr;
         }
     }
@@ -96,7 +100,7 @@ void AFenrunnerCharacter::ResetShowcase() {
     Stamina=100; Health=100; bExhausted=false; RecoveryDelay=0; ScentRemaining=0; ScentCooldown=0; DodgeRemaining=0; DodgeCooldown=0;
     Cooldowns.Empty(); PendingAbility=nullptr; AttackRemaining=0; bSprint=false; GetCharacterMovement()->StopMovementImmediately();
     if(auto* M=Cast<AFenrunnerShowcase>(GetWorld()->GetAuthGameMode())) { M->ResetExpedition(); SetActorLocation(M->Nest+FVector(0,0,88)); }
-    LastAction=TEXT("Stamina and training target reset");
+    LastAction=TEXT("Expedition and encounter reset");
 }
 void AFenrunnerCharacter::Forward(float V) { if(Controller) AddMovementInput(FRotationMatrix(FRotator(0,Controller->GetControlRotation().Yaw,0)).GetUnitAxis(EAxis::X),V); }
 void AFenrunnerCharacter::Right(float V) { if(Controller) AddMovementInput(FRotationMatrix(FRotator(0,Controller->GetControlRotation().Yaw,0)).GetUnitAxis(EAxis::Y),V); }

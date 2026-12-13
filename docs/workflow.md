@@ -4,7 +4,7 @@
 
 Open `SourceAssets/Fenrunner.blend` in Blender. The armature is `Fenrunner_Rig`; `SK_Fenrunner` is one joined, UV-unwrapped mesh with an Armature modifier. The trunk, tail, neck, skull and muscular limbs are fused by voxel remeshing. The articulated jaw, eyes, glands, teeth and digits are separate detail islands. The result is a detailed procedural prototype rather than a hand-retopologized production sculpt.
 
-The root bone sits at the origin. The lowest geometry is about 5 cm above it. The Unreal character and gallery apply that offset when placing the mesh against the floor. The source uses centimeters (`unit_settings.scale_length = 0.01`).
+The root bone sits at the origin. The runtime characters use each imported mesh's rest bounds to align the lowest geometry with the capsule floor. Gallery placement remains a simple preview offset. The source uses centimeters (`unit_settings.scale_length = 0.01`).
 
 The 22 bones include root, pelvis, spine, chest, neck, head, jaw, three tail bones and three bones per leg. It is an FK deform rig, not an animator control rig. All vertex weights are assigned explicitly and checked for normalization.
 
@@ -42,3 +42,11 @@ The native character reads those assets when activating an attack. Runtime guard
 Reusable demonstrations here are mesh creation, UVs, weighting, skeletal animation, material regions, FBX interchange, configurable Unreal assets and validation. They are examples of relevant work, not evidence of compatibility with private APIs.
 
 After legitimate Dev Kit access, inspect its supported engine version, creature base classes, skeleton and retarget requirements, animation conventions, ability interfaces, physics setup and publishing tools. Adapt the source against that documentation and test in the actual game. No proprietary field names or interfaces are guessed by this pack. Existing Unreal `.uasset` files may require rebuilding for the Dev Kit's engine version.
+
+## Editing the 0.3 gaits and enemy
+
+`Scripts/gait.py` authors stance/swing leg placement before FBX baking. Walk and Run both last 12 frames at 24 fps; nominal speeds are 160 and 360 cm/s. The Unreal locomotion blend space uses the same speeds. Contact errors in `fbx-roundtrip.json` are measured in centimeters after importing the exports. This is baked planar animation, not a runtime IK graph.
+
+`SourceAssets/Mireclaw.blend` is the independent enemy source. Rebuild it with `Scripts/build_mireclaw.py`, verify it with `Scripts/verify_mireclaw.py`, then run the normal Content build. `Scripts/import_enemy.py` creates its separate skeleton, four clips and material instances under `/Game/Fenrunner/Enemy`. The native `MireclawEnemy` actor loads these cooked assets; `MireclawEnemy.cpp` contains its perception, movement, attack and defeat states.
+
+The practice snag remains useful for ability tuning and no longer causes damage. Use the AI Encounter button to watch the autonomous enemy against automated player inputs, or play normally with the controls in the README.

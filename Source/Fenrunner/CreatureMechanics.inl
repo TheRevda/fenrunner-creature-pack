@@ -4,9 +4,9 @@ void UFenrunnerContentLibrary::Configure(UBlendSpace1D* Space,UAnimSequence* Idl
     if(!Space) return;
     while(Space->GetNumberOfBlendSamples()>0) Space->DeleteSample(0);
     FBlendParameter& P=const_cast<FBlendParameter&>(Space->GetBlendParameter(0));
-    P.DisplayName=TEXT("Speed (cm/s)"); P.Min=0; P.Max=470; P.GridNum=8;
+    P.DisplayName=TEXT("Speed (cm/s)"); P.Min=0; P.Max=360; P.GridNum=8;
     Space->TargetWeightInterpolationSpeedPerSec=6;
-    Space->AddSample(Idle,FVector(0,0,0)); Space->AddSample(Walk,FVector(230,0,0)); Space->AddSample(Run,FVector(470,0,0));
+    Space->AddSample(Idle,FVector(0,0,0)); Space->AddSample(Walk,FVector(160,0,0)); Space->AddSample(Run,FVector(360,0,0));
     Space->ValidateSampleData(); Space->ResampleData(); Space->MarkPackageDirty();
 #endif
 }

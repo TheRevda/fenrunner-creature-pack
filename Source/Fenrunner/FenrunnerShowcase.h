@@ -23,6 +23,10 @@ public:
     AFenrunnerShowcase();
     virtual void BeginPlay() override;
     UPROPERTY() TObjectPtr<AFenrunnerDummy> Dummy;
+    UPROPERTY() TObjectPtr<class AMireclawEnemy> Enemy;
+    bool bCombatDemo=false;
+    bool bCombatRest=false;
+    float CombatClock=0;
     virtual void Tick(float Dt) override;
     UPROPERTY() TArray<TObjectPtr<class AStaticMeshActor>> Food;
     TArray<bool> Collected;
@@ -34,6 +38,7 @@ public:
     void Interact(class AFenrunnerCharacter* Player);
     void ResetExpedition();
     void StartTour();
+    void StartCombatDemo();
 private:
     void ValidatePack();
 };

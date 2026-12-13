@@ -1,0 +1,21 @@
+{
+  "failures": [],
+  "clips": {
+    "Idle": {
+      "pose_delta": 2.4297218322753906,
+      "loop_error": 0.0
+    },
+    "Walk": {
+      "pose_delta": 15.435260772705078,
+      "loop_error": 0.0
+    },
+    "Attack": {
+      "pose_delta": 5.639190673828125,
+      "loop_error": 0.0
+    },
+    "Death": {
+      "pose_delta": 32.165679931640625,
+      "loop_error": 64.17829608917236
+    }
+  }
+}

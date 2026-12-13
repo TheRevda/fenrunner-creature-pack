@@ -55,6 +55,10 @@ for palette,mats in palettes.items():
             links.new(uv.outputs['UV'],scale.inputs[0]); links.new(scale.outputs[0],tex.inputs['Vector'])
             mix=nodes.new('ShaderNodeMixRGB'); mix.blend_type='MULTIPLY'; mix.inputs[0].default_value=1; mix.inputs[2].default_value=color
             links.new(tex.outputs['Color'],mix.inputs[1]); links.new(mix.outputs[0],shader.inputs['Base Color'])
+            if slot=='Body':
+                attr=nodes.new('ShaderNodeAttribute'); attr.attribute_name='BellyMask'
+                ventral=nodes.new('ShaderNodeMixRGB');ventral.inputs[1].default_value=color;ventral.inputs[2].default_value=COLORS[palette][1]
+                links.new(attr.outputs['Fac'],ventral.inputs[0]);links.new(ventral.outputs[0],mix.inputs[2])
             norm=nodes.new('ShaderNodeTexImage'); norm.image=skin_normal; links.new(scale.outputs[0],norm.inputs['Vector'])
             convert=nodes.new('ShaderNodeNormalMap'); convert.inputs['Strength'].default_value=.4
             links.new(norm.outputs['Color'],convert.inputs['Color']); links.new(convert.outputs[0],shader.inputs['Normal'])
@@ -146,8 +150,16 @@ for vertex in body.data.vertices:
     for name,weight in accum.items(): body.vertex_groups[name].add([vertex.index],weight/total,'REPLACE')
 for face in body.data.polygons:
     # Ventral coloration follows actual anatomy, rather than arbitrary face stripes.
-    face.material_index=1 if face.center.z<65 and face.center.x>-100 else 0
+    face.material_index=0
     face.use_smooth=True
+
+# A continuous vertex mask softens ventral color instead of hard limb cuffs.
+mask=body.data.color_attributes.new(name='BellyMask',type='FLOAT_COLOR',domain='POINT')
+for v in body.data.vertices:
+    facing=max(0,min(1,(.25-v.normal.z)/.95)); height=max(0,min(1,(88-v.co.z)/25))
+    value=(facing*facing*(3-2*facing))*(height*height*(3-2*height))
+    mask.data[v.index].color=(value,value,value,1)
+body.data.color_attributes.active_color=mask
 
 # Articulated lower jaw, mouth cavity and gums follow the jaw bone.
 tube('Mandible',[(105,0,94,20,5,{'jaw':1}),(124,0,91,28,5,{'jaw':1}),(147,0,92,26,4,{'jaw':1}),(165,0,95,11,2,{'jaw':1})],28,4,True,1)
@@ -180,7 +192,15 @@ for side,sgn in [('L',1),('R',-1)]:
             # Long, splayed amphibian digits with rounded gripping tips.
             end=x+18-abs(offset)*.4; y=sgn*34+offset
             tube(f'Digit_{limb}_{side}_{digit}',[(x-5,y,7,3.3,3.1,{foot:1}),(x+6,y+offset*.35,5.5,2.8,2.2,{foot:1}),(end,y+offset*.55,4.5,2.1,1.4,{foot:1})],10,3,False,0)
-            oval(f'Pad_{limb}_{side}_{digit}',(end,y+offset*.55,4.3),(3,2.8,1.2),foot,6,5,10)
+            oval(f'Pad_{limb}_{side}_{digit}',(end,y+offset*.55,4.3),(3,2.8,1.2),foot,3,5,10)
+        web=[]; faces=[]
+        for i,offset in enumerate([-9,-3,3,9]):
+            for j in range(4):
+                t=j/3;web.append((x-2+t*(14-abs(offset)*.3),sgn*34+offset*(1+t*.4),6-t*1.5))
+        for i in range(3):
+            for j in range(3):
+                k=i*4+j;faces.append((k,k+4,k+5,k+1))
+        mesh_object(f'Digit_Web_{limb}_{side}',web,faces,[{foot:1}]*len(web),[0]*len(faces))
     # Fine recurved teeth belong to upper skull / lower jaw separately.
     for row,bone,z,direction in [('upper','head',98,-1),('lower','jaw',95,1)]:
         for i in range(10):

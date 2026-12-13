@@ -11,6 +11,32 @@ import unittest
 ROOT=Path(__file__).resolve().parents[1]
 
 class AssetContract(unittest.TestCase):
+    def test_imported_stance_contacts(self):
+        report=json.loads((ROOT/'Exports/fbx-roundtrip.json').read_text())
+        gait=json.loads((ROOT/'Exports/gait-contact.json').read_text())
+        self.assertGreater(gait['stance_samples'],40)
+        self.assertLess(gait['max_target_error'],.01)
+        for clip in ['Walk','Run']:
+            self.assertLess(report['clips'][clip]['stance_height_error'],.01)
+
+    def test_enemy_has_independent_rig_and_valid_exports(self):
+        enemy=json.loads((ROOT/'Exports/mireclaw-manifest.json').read_text())
+        creature=json.loads((ROOT/'Exports/asset-manifest.json').read_text())
+        self.assertNotEqual(enemy['bones'],len(creature['bones']))
+        self.assertGreater(enemy['triangles'],20000)
+        self.assertEqual(enemy['invalid_weights'],[])
+        self.assertEqual(json.loads((ROOT/'Exports/mireclaw-roundtrip.json').read_text())['failures'],[])
+        for name in ['SK_Mireclaw','A_Mireclaw_Idle','A_Mireclaw_Walk','A_Mireclaw_Attack','A_Mireclaw_Death']:
+            self.assertTrue((ROOT/'Exports'/f'{name}.fbx').read_bytes().startswith(b'Kaydara FBX Binary'))
+        self.assertTrue((ROOT/'SourceAssets/Mireclaw.blend').read_bytes().startswith(b'BLENDER'))
+
+    def test_enemy_import_uses_its_own_clip_contract(self):
+        source=json.loads((ROOT/'Exports/mireclaw-manifest.json').read_text())
+        imported=json.loads((ROOT/'Exports/mireclaw-import.json').read_text())
+        self.assertEqual(set(source['animations']),set(imported['clips']))
+        for name,clip in imported['clips'].items():
+            self.assertAlmostEqual(clip['seconds'],source['animations'][name]['seconds'],places=4)
+
     def test_original_pbr_maps_and_habitat(self):
         import hashlib
         hashes=[]

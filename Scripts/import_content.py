@@ -32,6 +32,7 @@ def import_fbx(filename,destination,name,skeleton=None):
         options.anim_sequence_import_data.set_editor_property('custom_sample_rate',24)
     else:
         options.skeletal_mesh_import_data.set_editor_property('import_morph_targets',False)
+        options.skeletal_mesh_import_data.set_editor_property('vertex_color_import_option',unreal.VertexColorImportOption.REPLACE)
         options.skeletal_mesh_import_data.set_editor_property('normal_import_method',unreal.FBXNormalImportMethod.FBXNIM_COMPUTE_NORMALS)
     task=unreal.AssetImportTask()
     for key,value in {'filename':str(root/'Exports'/filename),'destination_path':destination,'destination_name':name,'automated':True,'save':True,'replace_existing':True,'options':options}.items():
@@ -73,13 +74,14 @@ for palette,colors in manifest['palettes'].items():
         if instance is None: instance=tools.create_asset(name,'/Game/Fenrunner/Materials',unreal.MaterialInstanceConstant,unreal.MaterialInstanceConstantFactoryNew())
         unreal.MaterialEditingLibrary.set_material_instance_parent(instance,base if slot in ('Eye','Pupil','Claw') else skin)
         unreal.MaterialEditingLibrary.set_material_instance_vector_parameter_value(instance,'Tint',unreal.LinearColor(*color))
+        unreal.MaterialEditingLibrary.set_material_instance_vector_parameter_value(instance,'VentralTint',unreal.LinearColor(*manifest['palettes'][palette][1]))
         unreal.EditorAssetLibrary.save_loaded_asset(instance,only_if_is_dirty=False)
 
 ability_class=unreal.load_class(None,'/Script/Fenrunner.FenrunnerAbility')
 abilities={}
 definitions={
-    'Bite':{'display_name':'Reed Bite','damage':24.,'stamina_cost':15.,'cooldown':1.,'reach':220.,'impact_delay':.25,'launch':False},
-    'Dash':{'display_name':'Rush Bite','damage':38.,'stamina_cost':28.,'cooldown':4.,'reach':250.,'impact_delay':.32,'launch':True},
+    'Bite':{'display_name':'Reed Bite','damage':24.,'stamina_cost':15.,'cooldown':1.,'reach':300.,'impact_delay':.25,'launch':False},
+    'Dash':{'display_name':'Rush Bite','damage':38.,'stamina_cost':28.,'cooldown':4.,'reach':340.,'impact_delay':.32,'launch':True},
 }
 for name,definition in definitions.items():
     asset=load('/Game/Fenrunner/Abilities/DA_'+name)
@@ -109,6 +111,7 @@ if not unreal.EditorAssetLibrary.does_asset_exist('/Game/Fenrunner/Maps/Showcase
     if not levels.new_level('/Game/Fenrunner/Maps/Showcase'): raise RuntimeError('Could not create showcase map')
     unreal.get_editor_subsystem(unreal.EditorActorSubsystem).spawn_actor_from_class(unreal.PlayerStart,unreal.Vector(0,0,100),unreal.Rotator())
     levels.save_current_level()
+exec(compile((root/'Scripts/import_enemy.py').read_text(),str(root/'Scripts/import_enemy.py'),'exec'))
 unreal.EditorAssetLibrary.save_directory('/Game/Fenrunner',only_if_is_dirty=False,recursive=True)
 report={'mesh':mesh.get_path_name(),'skeleton':skeleton.get_path_name(),'material_slots':len(mesh.get_editor_property('materials')),
     'clips':{name:{'asset':clip.get_path_name(),'seconds':clip.get_play_length()} for name,clip in clips.items()},'abilities':definitions,

@@ -1,0 +1,23 @@
+{
+  "mesh": "/Game/Fenrunner/Enemy/SK_Mireclaw.SK_Mireclaw",
+  "skeleton": "/Game/Fenrunner/Enemy/SK_Mireclaw_Skeleton.SK_Mireclaw_Skeleton",
+  "clips": {
+    "Idle": {
+      "seconds": 2.0,
+      "asset": "/Game/Fenrunner/Enemy/A_Mireclaw_Idle.A_Mireclaw_Idle"
+    },
+    "Walk": {
+      "seconds": 1.0,
+      "asset": "/Game/Fenrunner/Enemy/A_Mireclaw_Walk.A_Mireclaw_Walk"
+    },
+    "Attack": {
+      "seconds": 1.0,
+      "asset": "/Game/Fenrunner/Enemy/A_Mireclaw_Attack.A_Mireclaw_Attack"
+    },
+    "Death": {
+      "seconds": 1.25,
+      "asset": "/Game/Fenrunner/Enemy/A_Mireclaw_Death.A_Mireclaw_Death"
+    }
+  },
+  "materials": 5
+}

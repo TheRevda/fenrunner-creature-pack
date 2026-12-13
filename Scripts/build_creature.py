@@ -96,7 +96,8 @@ def rotate(bone,axis,degrees):
     local=rig.data.bones[bone].matrix_local.to_3x3().inverted() @ Vector(axis)
     pose.rotation_quaternion=Quaternion(local,math.radians(degrees))
 
-clips={'Idle':(48,0),'Walk':(24,25),'Run':(16,40),'Bite':(18,0)}
+exec(compile((ROOT/'Scripts/gait.py').read_text(),str(ROOT/'Scripts/gait.py'),'exec'))
+clips={'Idle':(48,0),'Walk':(12,0),'Run':(12,0),'Bite':(18,0)}
 actions={}
 for clip,(duration,swing) in clips.items():
     action=bpy.data.actions.new('A_Fenrunner_'+clip)
@@ -107,24 +108,22 @@ for clip,(duration,swing) in clips.items():
         for pose in rig.pose.bones:
             pose.location=(0,0,0); pose.rotation_mode='QUATERNION'; pose.rotation_quaternion=(1,0,0,0)
         if clip in ('Walk','Run'):
-            for limb,side,offset in [('front','L',0),('hind','R',0 if clip=='Run' else .5),('front','R',math.pi),('hind','L',math.pi if clip=='Run' else math.pi+.5)]:
-                angle=math.sin(phase+offset)*swing
-                flex=max(0,math.cos(phase+offset))*swing*.85
-                rotate(f'{limb}_upper_{side}',(0,1,0),angle)
-                rotate(f'{limb}_lower_{side}',(0,1,0),-flex if limb=='front' else flex)
-                rotate(f'{limb}_foot_{side}',(0,1,0),-angle*.45)
-            bob=(1-math.cos(phase*2))*(1 if clip=='Walk' else 2.4)
-            rig.pose.bones['root'].location=rig.data.bones['root'].matrix_local.to_3x3().inverted() @ Vector((0,0,bob))
-            rotate('chest',(0,1,0),math.sin(phase*2)*2)
+            locomotion_pose(clip,frame,duration)
         elif clip=='Idle':
             rotate('chest',(0,1,0),math.sin(phase)*1.8)
             rotate('head',(0,0,1),math.sin(phase)*2)
         else:
-            t=(frame-1)/duration
-            open_amount=max(0,math.sin(math.pi*min(1,t/.65)))
-            rotate('jaw',(0,1,0),38*open_amount)
-            rotate('head',(0,1,0),-13*math.sin(t*2*math.pi))
-            rotate('chest',(0,1,0),-6*math.sin(t*2*math.pi))
+            seconds=(frame-1)/24
+            if seconds<.12: opening=smoothstep(seconds/.12)
+            elif seconds<.25: opening=1-smoothstep((seconds-.12)/.13)
+            else: opening=0
+            thrust=smoothstep(min(1,seconds/.25)) if seconds<.25 else 1-smoothstep(min(1,(seconds-.25)/.5))
+            rotate('jaw',(0,1,0),32*opening)
+            rotate('head',(0,1,0),-12*thrust)
+            rotate('chest',(0,1,0),-4*thrust)
+            bpy.context.view_layer.update()
+            for limb,side in [('front','L'),('front','R'),('hind','L'),('hind','R')]:
+                solve_leg(limb,side,rig.data.bones[f'{limb}_foot_{side}'].head_local.copy(),0)
         for index in range(1,4): rotate(f'tail_0{index}',(0,0,1),math.sin(phase-index*.45)*(3 if clip=='Idle' else 7))
         for pose in rig.pose.bones:
             pose.keyframe_insert('location',frame=frame,group=pose.name)
@@ -162,6 +161,7 @@ report={'name':'Fenrunner','blender_version':bpy.app.version_string,'unit':'cent
     'vertices':len(mesh.data.vertices),'triangles':triangles,'uv_channels':len(mesh.data.uv_layers),'bones':[b.name for b in rig.data.bones],
     'material_slots':SLOTS,'palettes':COLORS,'animations':{name:{'fps':24,'frames':duration,'seconds':duration/24,'in_place':True,'loop':name!='Bite'} for name,(duration,_) in clips.items()},
     'unweighted_or_unnormalized_vertices':weight_errors,'external_assets':[],'textures':{'resolution':2048,'maps':['Albedo','Normal','Roughness'],'authorship':'original deterministic periodic skin synthesis'}}
+(EXPORT/'gait-contact.json').write_text(json.dumps({'walk_speed':160,'run_speed':360,'stance_samples':len(gait_samples),'max_height_error':max(x['height_error'] for x in gait_samples),'max_target_error':max(x['target_error'] for x in gait_samples),'samples':gait_samples},indent=2)+'\n')
 (EXPORT/'asset-manifest.json').write_text(json.dumps(report,indent=2)+'\n')
 if weight_errors: raise RuntimeError('Invalid skin weights')
 print(f'FENRUNNER_ASSETS_READY vertices={len(mesh.data.vertices)} triangles={triangles} bones={len(rig.data.bones)}')

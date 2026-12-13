@@ -1,0 +1,473 @@
+{
+  "walk_speed": 160,
+  "run_speed": 360,
+  "stance_samples": 58,
+  "max_height_error": 9.5367431640625e-06,
+  "max_target_error": 1.64353255649701e-05,
+  "samples": [
+    {
+      "clip": "Walk",
+      "frame": 1,
+      "limb": "front_L",
+      "phase": 0.0,
+      "height_error": 4.76837158203125e-06,
+      "target_error": 1.64353255649701e-05
+    },
+    {
+      "clip": "Walk",
+      "frame": 1,
+      "limb": "hind_R",
+      "phase": 0.08,
+      "height_error": 9.5367431640625e-07,
+      "target_error": 5.478441854990033e-06
+    },
+    {
+      "clip": "Walk",
+      "frame": 1,
+      "limb": "front_R",
+      "phase": 0.5,
+      "height_error": 4.76837158203125e-06,
+      "target_error": 7.200083194037199e-06
+    },
+    {
+      "clip": "Walk",
+      "frame": 1,
+      "limb": "hind_L",
+      "phase": 0.58,
+      "height_error": 6.67572021484375e-06,
+      "target_error": 1.0137697041258478e-05
+    },
+    {
+      "clip": "Walk",
+      "frame": 2,
+      "limb": "front_L",
+      "phase": 0.08333,
+      "height_error": 2.86102294921875e-06,
+      "target_error": 8.996945507103542e-06
+    },
+    {
+      "clip": "Walk",
+      "frame": 2,
+      "limb": "hind_R",
+      "phase": 0.16333,
+      "height_error": 1.9073486328125e-06,
+      "target_error": 4.264961199760036e-06
+    },
+    {
+      "clip": "Walk",
+      "frame": 2,
+      "limb": "front_R",
+      "phase": 0.58333,
+      "height_error": 3.814697265625e-06,
+      "target_error": 5.3947966093944364e-06
+    },
+    {
+      "clip": "Walk",
+      "frame": 3,
+      "limb": "front_L",
+      "phase": 0.16667,
+      "height_error": 5.7220458984375e-06,
+      "target_error": 7.864199877963372e-06
+    },
+    {
+      "clip": "Walk",
+      "frame": 3,
+      "limb": "hind_R",
+      "phase": 0.24667,
+      "height_error": 8.58306884765625e-06,
+      "target_error": 8.58306884765625e-06
+    },
+    {
+      "clip": "Walk",
+      "frame": 4,
+      "limb": "front_L",
+      "phase": 0.25,
+      "height_error": 1.9073486328125e-06,
+      "target_error": 1.0956883709980066e-05
+    },
+    {
+      "clip": "Walk",
+      "frame": 4,
+      "limb": "hind_R",
+      "phase": 0.33,
+      "height_error": 3.814697265625e-06,
+      "target_error": 1.1444091796875e-05
+    },
+    {
+      "clip": "Walk",
+      "frame": 5,
+      "limb": "front_L",
+      "phase": 0.33333,
+      "height_error": 1.9073486328125e-06,
+      "target_error": 4.264961199760036e-06
+    },
+    {
+      "clip": "Walk",
+      "frame": 5,
+      "limb": "hind_R",
+      "phase": 0.41333,
+      "height_error": 1.9073486328125e-06,
+      "target_error": 8.740569486533813e-06
+    },
+    {
+      "clip": "Walk",
+      "frame": 6,
+      "limb": "front_L",
+      "phase": 0.41667,
+      "height_error": 0.0,
+      "target_error": 5.3947966093944364e-06
+    },
+    {
+      "clip": "Walk",
+      "frame": 6,
+      "limb": "hind_R",
+      "phase": 0.49667,
+      "height_error": 9.5367431640625e-07,
+      "target_error": 7.688768146799611e-06
+    },
+    {
+      "clip": "Walk",
+      "frame": 7,
+      "limb": "front_L",
+      "phase": 0.5,
+      "height_error": 1.9073486328125e-06,
+      "target_error": 5.7220458984375e-06
+    },
+    {
+      "clip": "Walk",
+      "frame": 7,
+      "limb": "hind_R",
+      "phase": 0.58,
+      "height_error": 9.5367431640625e-07,
+      "target_error": 9.5367431640625e-07
+    },
+    {
+      "clip": "Walk",
+      "frame": 7,
+      "limb": "front_R",
+      "phase": 0.0,
+      "height_error": 4.76837158203125e-06,
+      "target_error": 4.76837158203125e-06
+    },
+    {
+      "clip": "Walk",
+      "frame": 7,
+      "limb": "hind_L",
+      "phase": 0.08,
+      "height_error": 3.814697265625e-06,
+      "target_error": 5.3947966093944364e-06
+    },
+    {
+      "clip": "Walk",
+      "frame": 8,
+      "limb": "front_L",
+      "phase": 0.58333,
+      "height_error": 9.5367431640625e-07,
+      "target_error": 5.800974397943706e-06
+    },
+    {
+      "clip": "Walk",
+      "frame": 8,
+      "limb": "front_R",
+      "phase": 0.08333,
+      "height_error": 1.9073486328125e-06,
+      "target_error": 7.864199877963372e-06
+    },
+    {
+      "clip": "Walk",
+      "frame": 8,
+      "limb": "hind_L",
+      "phase": 0.16333,
+      "height_error": 0.0,
+      "target_error": 3.814697265625e-06
+    },
+    {
+      "clip": "Walk",
+      "frame": 9,
+      "limb": "front_R",
+      "phase": 0.16667,
+      "height_error": 1.9073486328125e-06,
+      "target_error": 1.9073486328125e-06
+    },
+    {
+      "clip": "Walk",
+      "frame": 9,
+      "limb": "hind_L",
+      "phase": 0.24667,
+      "height_error": 2.86102294921875e-06,
+      "target_error": 4.76837158203125e-06
+    },
+    {
+      "clip": "Walk",
+      "frame": 10,
+      "limb": "front_R",
+      "phase": 0.25,
+      "height_error": 9.5367431640625e-07,
+      "target_error": 8.58306884765625e-06
+    },
+    {
+      "clip": "Walk",
+      "frame": 10,
+      "limb": "hind_L",
+      "phase": 0.33,
+      "height_error": 3.814697265625e-06,
+      "target_error": 9.344061823971473e-06
+    },
+    {
+      "clip": "Walk",
+      "frame": 11,
+      "limb": "front_R",
+      "phase": 0.33333,
+      "height_error": 2.86102294921875e-06,
+      "target_error": 4.76837158203125e-06
+    },
+    {
+      "clip": "Walk",
+      "frame": 11,
+      "limb": "hind_L",
+      "phase": 0.41333,
+      "height_error": 9.5367431640625e-07,
+      "target_error": 9.5367431640625e-07
+    },
+    {
+      "clip": "Walk",
+      "frame": 12,
+      "limb": "front_R",
+      "phase": 0.41667,
+      "height_error": 6.67572021484375e-06,
+      "target_error": 1.0137697041258478e-05
+    },
+    {
+      "clip": "Walk",
+      "frame": 12,
+      "limb": "hind_L",
+      "phase": 0.49667,
+      "height_error": 9.5367431640625e-07,
+      "target_error": 9.5367431640625e-07
+    },
+    {
+      "clip": "Walk",
+      "frame": 13,
+      "limb": "front_L",
+      "phase": 0.0,
+      "height_error": 4.76837158203125e-06,
+      "target_error": 1.64353255649701e-05
+    },
+    {
+      "clip": "Walk",
+      "frame": 13,
+      "limb": "hind_R",
+      "phase": 0.08,
+      "height_error": 9.5367431640625e-07,
+      "target_error": 5.478441854990033e-06
+    },
+    {
+      "clip": "Walk",
+      "frame": 13,
+      "limb": "front_R",
+      "phase": 0.5,
+      "height_error": 4.76837158203125e-06,
+      "target_error": 7.200083194037199e-06
+    },
+    {
+      "clip": "Walk",
+      "frame": 13,
+      "limb": "hind_L",
+      "phase": 0.58,
+      "height_error": 6.67572021484375e-06,
+      "target_error": 1.0137697041258478e-05
+    },
+    {
+      "clip": "Run",
+      "frame": 1,
+      "limb": "front_L",
+      "phase": 0.0,
+      "height_error": 3.814697265625e-06,
+      "target_error": 5.3947966093944364e-06
+    },
+    {
+      "clip": "Run",
+      "frame": 1,
+      "limb": "hind_R",
+      "phase": 0.08,
+      "height_error": 5.7220458984375e-06,
+      "target_error": 7.864199877963372e-06
+    },
+    {
+      "clip": "Run",
+      "frame": 2,
+      "limb": "front_L",
+      "phase": 0.08333,
+      "height_error": 0.0,
+      "target_error": 3.814697265625e-06
+    },
+    {
+      "clip": "Run",
+      "frame": 2,
+      "limb": "hind_R",
+      "phase": 0.16333,
+      "height_error": 9.5367431640625e-07,
+      "target_error": 5.478441854990033e-06
+    },
+    {
+      "clip": "Run",
+      "frame": 3,
+      "limb": "front_L",
+      "phase": 0.16667,
+      "height_error": 9.5367431640625e-06,
+      "target_error": 1.2794883599280108e-05
+    },
+    {
+      "clip": "Run",
+      "frame": 3,
+      "limb": "hind_R",
+      "phase": 0.24667,
+      "height_error": 0.0,
+      "target_error": 0.0
+    },
+    {
+      "clip": "Run",
+      "frame": 4,
+      "limb": "front_L",
+      "phase": 0.25,
+      "height_error": 3.814697265625e-06,
+      "target_error": 3.814697265625e-06
+    },
+    {
+      "clip": "Run",
+      "frame": 4,
+      "limb": "hind_R",
+      "phase": 0.33,
+      "height_error": 0.0,
+      "target_error": 3.814697265625e-06
+    },
+    {
+      "clip": "Run",
+      "frame": 5,
+      "limb": "front_L",
+      "phase": 0.33333,
+      "height_error": 9.5367431640625e-07,
+      "target_error": 4.3702847432669066e-06
+    },
+    {
+      "clip": "Run",
+      "frame": 5,
+      "limb": "hind_R",
+      "phase": 0.41333,
+      "height_error": 7.62939453125e-06,
+      "target_error": 1.1444091796875e-05
+    },
+    {
+      "clip": "Run",
+      "frame": 6,
+      "limb": "front_L",
+      "phase": 0.41667,
+      "height_error": 1.9073486328125e-06,
+      "target_error": 4.264961199760036e-06
+    },
+    {
+      "clip": "Run",
+      "frame": 7,
+      "limb": "front_R",
+      "phase": 0.0,
+      "height_error": 7.62939453125e-06,
+      "target_error": 1.0789593218788873e-05
+    },
+    {
+      "clip": "Run",
+      "frame": 7,
+      "limb": "hind_L",
+      "phase": 0.08,
+      "height_error": 1.9073486328125e-06,
+      "target_error": 4.264961199760036e-06
+    },
+    {
+      "clip": "Run",
+      "frame": 8,
+      "limb": "front_R",
+      "phase": 0.08333,
+      "height_error": 4.76837158203125e-06,
+      "target_error": 6.106495129998063e-06
+    },
+    {
+      "clip": "Run",
+      "frame": 8,
+      "limb": "hind_L",
+      "phase": 0.16333,
+      "height_error": 1.9073486328125e-06,
+      "target_error": 4.264961199760036e-06
+    },
+    {
+      "clip": "Run",
+      "frame": 9,
+      "limb": "front_R",
+      "phase": 0.16667,
+      "height_error": 3.814697265625e-06,
+      "target_error": 5.3947966093944364e-06
+    },
+    {
+      "clip": "Run",
+      "frame": 9,
+      "limb": "hind_L",
+      "phase": 0.24667,
+      "height_error": 1.9073486328125e-06,
+      "target_error": 8.740569486533813e-06
+    },
+    {
+      "clip": "Run",
+      "frame": 10,
+      "limb": "front_R",
+      "phase": 0.25,
+      "height_error": 4.76837158203125e-06,
+      "target_error": 6.106495129998063e-06
+    },
+    {
+      "clip": "Run",
+      "frame": 10,
+      "limb": "hind_L",
+      "phase": 0.33,
+      "height_error": 1.9073486328125e-06,
+      "target_error": 4.264961199760036e-06
+    },
+    {
+      "clip": "Run",
+      "frame": 11,
+      "limb": "front_R",
+      "phase": 0.33333,
+      "height_error": 9.5367431640625e-07,
+      "target_error": 3.932099938981686e-06
+    },
+    {
+      "clip": "Run",
+      "frame": 11,
+      "limb": "hind_L",
+      "phase": 0.41333,
+      "height_error": 5.7220458984375e-06,
+      "target_error": 1.0271386732357986e-05
+    },
+    {
+      "clip": "Run",
+      "frame": 12,
+      "limb": "front_R",
+      "phase": 0.41667,
+      "height_error": 0.0,
+      "target_error": 3.932099938981686e-06
+    },
+    {
+      "clip": "Run",
+      "frame": 13,
+      "limb": "front_L",
+      "phase": 0.0,
+      "height_error": 3.814697265625e-06,
+      "target_error": 5.3947966093944364e-06
+    },
+    {
+      "clip": "Run",
+      "frame": 13,
+      "limb": "hind_R",
+      "phase": 0.08,
+      "height_error": 5.7220458984375e-06,
+      "target_error": 7.864199877963372e-06
+    }
+  ]
+}

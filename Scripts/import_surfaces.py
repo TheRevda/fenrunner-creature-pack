@@ -22,7 +22,11 @@ for index,(suffix,texture) in enumerate(textures.items()):
     unreal.MaterialEditingLibrary.connect_material_expressions(coord,'',sample,'UVs');samples[suffix]=sample
 tint=unreal.MaterialEditingLibrary.create_material_expression(skin,unreal.MaterialExpressionVectorParameter,-600,-250);tint.set_editor_property('parameter_name','Tint')
 multiply=unreal.MaterialEditingLibrary.create_material_expression(skin,unreal.MaterialExpressionMultiply,-250,0)
-unreal.MaterialEditingLibrary.connect_material_expressions(samples['Albedo'],'RGB',multiply,'A');unreal.MaterialEditingLibrary.connect_material_expressions(tint,'',multiply,'B')
+mask=unreal.MaterialEditingLibrary.create_material_expression(skin,unreal.MaterialExpressionVertexColor,-850,-200)
+ventral=unreal.MaterialEditingLibrary.create_material_expression(skin,unreal.MaterialExpressionVectorParameter,-600,-400);ventral.set_editor_property('parameter_name','VentralTint')
+blend=unreal.MaterialEditingLibrary.create_material_expression(skin,unreal.MaterialExpressionLinearInterpolate,-350,-150)
+unreal.MaterialEditingLibrary.connect_material_expressions(tint,'',blend,'A');unreal.MaterialEditingLibrary.connect_material_expressions(ventral,'',blend,'B');unreal.MaterialEditingLibrary.connect_material_expressions(mask,'R',blend,'Alpha')
+unreal.MaterialEditingLibrary.connect_material_expressions(samples['Albedo'],'RGB',multiply,'A');unreal.MaterialEditingLibrary.connect_material_expressions(blend,'',multiply,'B')
 unreal.MaterialEditingLibrary.connect_material_property(multiply,'',unreal.MaterialProperty.MP_BASE_COLOR)
 unreal.MaterialEditingLibrary.connect_material_property(samples['Normal'],'RGB',unreal.MaterialProperty.MP_NORMAL)
 unreal.MaterialEditingLibrary.connect_material_property(samples['Roughness'],'R',unreal.MaterialProperty.MP_ROUGHNESS)

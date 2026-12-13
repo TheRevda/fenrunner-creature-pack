@@ -56,7 +56,7 @@ public:
     UFUNCTION(BlueprintCallable,Category="Creature") void SetSprinting(bool Value) { bSprint=Value; }
     void ReceiveThreat(float Damage);
     void ToggleCursor();
-    UPROPERTY(BlueprintReadOnly,Category="Creature") FString LastAction=TEXT("Explore the animation gallery. J: bite | K: dash bite | P: skin");
+    UPROPERTY(BlueprintReadOnly,Category="Creature") FString LastAction=TEXT("Q: scent food | E: gather | Space: evade Mireclaw | Tab: mouse look");
     UFUNCTION(BlueprintCallable,Category="Creature") void UseBite();
     UFUNCTION(BlueprintCallable,Category="Creature") void UseDash();
     UFUNCTION(BlueprintCallable,Category="Creature") void SwapSkin();

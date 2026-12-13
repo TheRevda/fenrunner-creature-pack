@@ -2,8 +2,8 @@
   "name": "Fenrunner",
   "blender_version": "4.5.17 LTS",
   "unit": "centimeters",
-  "vertices": 18062,
-  "triangles": 34640,
+  "vertices": 18126,
+  "triangles": 34712,
   "uv_channels": 1,
   "bones": [
     "root",
@@ -138,15 +138,15 @@
     },
     "Walk": {
       "fps": 24,
-      "frames": 24,
-      "seconds": 1.0,
+      "frames": 12,
+      "seconds": 0.5,
       "in_place": true,
       "loop": true
     },
     "Run": {
       "fps": 24,
-      "frames": 16,
-      "seconds": 0.6666666666666666,
+      "frames": 12,
+      "seconds": 0.5,
       "in_place": true,
       "loop": true
     },

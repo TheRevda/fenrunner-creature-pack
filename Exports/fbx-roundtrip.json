@@ -10,17 +10,19 @@
     },
     "Walk": {
       "start": 2,
-      "end": 26,
-      "pose_delta": 34.36454391479492,
+      "end": 14,
+      "pose_delta": 40.00006103515625,
       "loop_pose_error": 0.0,
-      "horizontal_root_drift": 0.0
+      "horizontal_root_drift": 0.0,
+      "stance_height_error": 0.00011101365089416504
     },
     "Run": {
       "start": 2,
-      "end": 18,
-      "pose_delta": 18.551036834716797,
+      "end": 14,
+      "pose_delta": 71.68195152282715,
       "loop_pose_error": 0.0,
-      "horizontal_root_drift": 0.0
+      "horizontal_root_drift": 0.0,
+      "stance_height_error": 0.00011622905731201172
     },
     "Bite": {
       "start": 2,
@@ -32,8 +34,8 @@
   },
   "failures": [],
   "mesh": {
-    "triangles": 34640,
-    "vertices": 18062,
+    "triangles": 34712,
+    "vertices": 18126,
     "bones": 22,
     "uv_channels": 1,
     "invalid_weights": 0

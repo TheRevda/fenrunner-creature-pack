@@ -1,7 +1,9 @@
 #include "FenrunnerShowcase.h"
 #include "FenrunnerCharacter.h"
+#include "MireclawEnemy.h"
 #include "Animation/AnimSequence.h"
 #include "Components/DirectionalLightComponent.h"
+#include "Components/CapsuleComponent.h"
 #include "Components/ExponentialHeightFogComponent.h"
 #include "Components/SkyLightComponent.h"
 #include "Engine/ExponentialHeightFog.h"
@@ -39,11 +41,11 @@ AFenrunnerDummy::AFenrunnerDummy() {
     Label=CreateDefaultSubobject<UTextRenderComponent>(TEXT("TargetLabel")); Label->SetupAttachment(Body);
     Label->SetRelativeLocation(FVector(0,0,110)); Label->SetRelativeRotation(FRotator(0,180,0));
     Label->SetWorldSize(19); Label->SetHorizontalAlignment(EHTA_Center);
-    Label->SetText(FText::FromString(TEXT("TERRITORIAL SNAG 150 / 150")));
+    Label->SetText(FText::FromString(TEXT("PRACTICE SNAG 150 / 150")));
 }
 void AFenrunnerDummy::Hit(float Damage) {
     Health=FMath::Max(0.f,Health-Damage);
-    Label->SetText(FText::FromString(FString::Printf(TEXT("TERRITORIAL SNAG %.0f / 150"),Health)));
+    Label->SetText(FText::FromString(FString::Printf(TEXT("PRACTICE SNAG %.0f / 150"),Health)));
     Label->SetTextRenderColor(Health>0 ? FColor(255,210,125) : FColor(100,240,170));
 }
 
@@ -82,9 +84,11 @@ void AFenrunnerShowcase::BeginPlay() {
         Text->GetTextRender()->SetText(FText::FromString(FString::Printf(TEXT("%s / %s"),Clips[Index],Palette)));
         Text->GetTextRender()->SetWorldSize(28); Text->GetTextRender()->SetHorizontalAlignment(EHTA_Center);
     }
+    Enemy=GetWorld()->SpawnActor<AMireclawEnemy>(FVector(620,-500,80),FRotator(0,180,0));
     Dummy=GetWorld()->SpawnActor<AFenrunnerDummy>(FVector(260,0,0),FRotator::ZeroRotator);
     if(Base) { auto* Wood=UMaterialInstanceDynamic::Create(Base,Dummy); Wood->SetVectorParameterValue(TEXT("Tint"),FLinearColor(.22f,.14f,.075f)); Dummy->Body->SetMaterial(0,Wood); }
     bTour=FParse::Param(FCommandLine::Get(),TEXT("FenrunnerTour")); bOrbit=FParse::Param(FCommandLine::Get(),TEXT("FenrunnerOrbit"));
+    if(FParse::Param(FCommandLine::Get(),TEXT("FenrunnerCombatDemo"))) StartCombatDemo();
     auto* Fog=GetWorld()->SpawnActor<AExponentialHeightFog>(); Fog->GetComponent()->SetFogDensity(.015f); Fog->GetComponent()->SetFogInscatteringColor(FLinearColor(.30f,.40f,.37f));
     auto* Sky=GetWorld()->SpawnActor<ASkyLight>(); Sky->GetLightComponent()->SetMobility(EComponentMobility::Movable); Sky->GetLightComponent()->SetIntensity(1.3f);
     ADirectionalLight* Key=GetWorld()->SpawnActor<ADirectionalLight>(FVector(0,0,500),FRotator(-45,-35,0));
@@ -119,7 +123,7 @@ void AFenrunnerShowcase::ValidatePack() {
             const FVector Extent=Player->CreatureMesh->GetBounds().BoxExtent;
             Check(FMath::Max(Extent.X,Extent.Y)>150 && FMath::Max(Extent.X,Extent.Y)<240 && Extent.Z>50 && Extent.Z<90,TEXT("imported creature scale is centimeters"));
             for(UAnimSequence* Clip:{Player->IdleAnimation.Get(),Player->WalkAnimation.Get(),Player->RunAnimation.Get(),Player->BiteAnimation.Get()})
-                Check(Clip && Clip->GetSkeleton()==Player->CreatureMesh->GetSkeleton() && Clip->GetPlayLength()>.5f,TEXT("animation shares creature skeleton and has duration"));
+                Check(Clip && Clip->GetSkeleton()==Player->CreatureMesh->GetSkeleton() && Clip->GetPlayLength()>=.45f,TEXT("animation shares creature skeleton and has duration"));
         }
         Check(Player->BiteAbility && Player->DashAbility && Player->BiteAbility!=Player->DashAbility,TEXT("two editable ability data assets assigned"));
         Check(Player->Locomotion && Player->Locomotion->GetBlendSamples().Num()==3 && Player->Locomotion->GetSkeleton()==Player->CreatureMesh->GetSkeleton(),TEXT("cooked locomotion blend space has idle walk run samples on creature skeleton"));
@@ -136,6 +140,7 @@ void AFenrunnerShowcase::ValidatePack() {
         Player->ResetShowcase();
         Check(Player->Stamina==100 && Dummy->Health==150,TEXT("reset restores target and resource"));
 #include "ExpeditionChecks.inl"
+#include "EnemyChecks.inl"
     }
     const FString Report=FString::Printf(TEXT("{\"engine\":\"5.7.4\",\"imported_bones\":%d,\"failures\":%d,\"checks\":\"mesh, skeleton, clips, PBR palettes, locomotion blend space, abilities, scent, evade, exhaustion, gathering, delivery and reset\"}\n"),Bones,Failures);
     FFileHelper::SaveStringToFile(Report,*(FPaths::ProjectSavedDir()/TEXT("fenrunner-validation.json")));

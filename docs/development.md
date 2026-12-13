@@ -1,4 +1,6 @@
-# From a silhouette to an engine asset
+# Development notes
+
+The opening sections describe the original 0.1 prototype; the 0.2 and 0.3 sections below record the later redesigns.
 
 Fenrunner started with a broad head, a long tail and a row of fins so the silhouette would remain recognizable with a small triangle budget. The webbed feet and marsh palette give it a setting without borrowing an existing game's creature design.
 
@@ -31,3 +33,11 @@ The 2,400-triangle silhouette was replaced with a 34,640-triangle amphibian surf
 The gameplay now has a complete short objective: scent, gather three distinct caches, return and deliver. Sprinting spends stamina and exhaustion changes movement speed. A stationary territorial hazard telegraphs its strike; evading has a resource cost, cooldown and limited protection. A speed blend space smooths locomotion, while the original bite data assets remain editable.
 
 A guided tour applies movement and actions to the real character. It does not set the objective directly or substitute a prerecorded animation for gameplay. Native checks separately exercise range rejection, duplicate harvest rejection, delivery, health, protection expiry and resource recovery. Production foot contacts, LODs, water movement and navigating enemy behavior still need work.
+
+## Grounded gait and Mireclaw — 0.3
+
+The limb swing has been replaced with a two-bone placement solve during asset generation. A stance foot stays at its reference height while moving backward at the configured nominal speed, followed by an eased swing and toe lift. The root lowers for running while the spine and chest counter-rotate. FBX round-trip checks measure contacts independently, rather than relying only on the authoring pose. This remains a flat-plane animation solution; arbitrary terrain would need runtime IK.
+
+Mireclaw uses a separate source mesh and skeleton. The carapace, shell plates, jointed legs, articulated pincer tips, eyes and mandibles are all generated as custom surfaces and refined before export. Its AI is native C++ with sight-cone/occlusion tests, target memory, swept local steering, a territory leash, committed attack direction and recovery. Player hits and evades run through the existing combat systems. Death disables movement and collision while the collapse clip plays; reset restores the living enemy.
+
+The recorded encounter exercises those systems with automated player controls. It can miss, run low on stamina and retreat; it does not set the enemy's health or force an AI outcome. Native checks separately verify that unavoided attacks damage the player and that obstacles block perception.

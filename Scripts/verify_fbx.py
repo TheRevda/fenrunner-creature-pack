@@ -5,6 +5,7 @@ from pathlib import Path
 
 root=Path(__file__).resolve().parents[1]
 report={'tool':'Blender '+bpy.app.version_string,'clips':{},'failures':[]}
+gait=json.loads((root/'Exports/gait-contact.json').read_text())
 def check(value,message):
     if not value: report['failures'].append(message)
 
@@ -48,6 +49,18 @@ for name in ['Mesh','Idle','Walk','Run','Bite']:
     drift=max(abs(p[i]-root_xy[0][i]) for p in root_xy for i in (0,1))
     check(drift<.001,name+': horizontal root motion found in in-place clip')
     report['clips'][name]={'start':start,'end':end,'pose_delta':delta,'loop_pose_error':error,'horizontal_root_drift':drift}
+    if name in ('Walk','Run'):
+        errors=[]
+        for sample in gait['samples']:
+            if sample['clip']!=name: continue
+            limb,side=sample['limb'].split('_')
+            bone=rig.data.bones[f'{limb}_foot_{side}']
+            plane=(rig.matrix_world @ bone.head_local).z
+            bpy.context.scene.frame_set(start+sample['frame']-1)
+            actual=(rig.matrix_world @ rig.pose.bones[bone.name].matrix.translation).z
+            errors.append(abs(actual-plane)*100)
+        report['clips'][name]['stance_height_error']=max(errors)
+        check(max(errors)<.01,name+': planted feet changed height after export')
 (root/'Exports'/'fbx-roundtrip.json').write_text(json.dumps(report,indent=2)+'\n')
 if report['failures']: raise RuntimeError('; '.join(report['failures']))
 print('FENRUNNER_FBX_ROUNDTRIP_PASS mesh, weights, UVs, four moving clips, loops and in-place roots')
