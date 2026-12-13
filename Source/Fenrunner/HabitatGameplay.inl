@@ -66,6 +66,7 @@ void AFenrunnerShowcase::Tick(float Dt) {
             if(ThreatWindup>0 && ThreatWindup<.55f && P->DodgeCooldown<=0) P->Dodge();
         }
     }
+    if(P->GuardRemaining>0) DrawDebugCircle(GetWorld(),P->GetActorLocation()-FVector(0,0,74),105,40,FColor(100,210,190),false,-1,0,3,FVector(1,0,0),FVector(0,1,0),false);
     ThreatWindup=Enemy ? Enemy->WindupRemaining : 0;
     if(Enemy && Enemy->State==EMireclawState::Windup) DrawDebugCircle(GetWorld(),Enemy->GetActorLocation()-FVector(0,0,70),355,48,FColor(240,145,55),false,-1,0,3,FVector(1,0,0),FVector(0,1,0),false);
     DrawDebugCircle(GetWorld(),Nest+FVector(0,0,8),115,48,FColor(150,200,180),false,-1,0,2,FVector(1,0,0),FVector(0,1,0),false);
@@ -77,9 +78,13 @@ void AFenrunnerShowcase::Tick(float Dt) {
 void AFenrunnerHUD::DrawHUD() {
     Super::DrawHUD(); if(!Canvas) return;
     auto* P=Cast<AFenrunnerCharacter>(UGameplayStatics::GetPlayerCharacter(this,0)); if(!P) return;
+    if(P->bCustomizationOpen) { DrawCustomization(P); return; }
     auto* Mode=Cast<AFenrunnerShowcase>(GetWorld()->GetAuthGameMode());
     const float W=Canvas->SizeX,H=Canvas->SizeY;
     DrawRect(FLinearColor(.018f,.028f,.025f,.92f),0,0,W,96);
+    DrawRect(FLinearColor(.22f,.26f,.18f,.95f),W-445,12,130,26);
+    DrawText(TEXT("C / LOADOUT"),FLinearColor(.92f,.85f,.65f),W-435,17,GEngine->GetSmallFont());
+    AddHitBox(FVector2D(W-445,12),FVector2D(130,26),TEXT("Loadout"),true);
     DrawText(TEXT("FENRUNNER / MARSH PROVISIONS"),FLinearColor(.85f,.78f,.55f),26,14,GEngine->GetMediumFont(),1.1f);
     DrawRect(FLinearColor(.16f,.23f,.19f,.95f),W-155,12,130,26);
     DrawText(TEXT("GUIDED TOUR"),FLinearColor(.9f,.85f,.65f),W-143,17,GEngine->GetSmallFont());
@@ -88,7 +93,7 @@ void AFenrunnerHUD::DrawHUD() {
     DrawText(TEXT("AI ENCOUNTER"),FLinearColor(.95f,.8f,.6f),W-290,17,GEngine->GetSmallFont());
     AddHitBox(FVector2D(W-300,12),FVector2D(130,26),TEXT("Combat"),true);
     DrawText(Mode ? Mode->Objective() : TEXT(""),FLinearColor(.65f,.85f,.71f),26,46,GEngine->GetMediumFont(),.85f);
-    DrawText(TEXT("WASD move | Tab/mouse look | Shift sprint | J/LMB bite | K rush | Space evade | Q scent | E gather | P skin | R reset"),FLinearColor(.73f,.76f,.70f),26,74,GEngine->GetSmallFont(),.95f);
+    DrawText(TEXT("WASD move | Tab/mouse look | Shift sprint | J/LMB bite | K utility | Space evade | Q scent | E gather | C loadout | R reset"),FLinearColor(.73f,.76f,.70f),26,74,GEngine->GetSmallFont(),.95f);
     if(Mode && Mode->Enemy && FVector::Dist2D(P->GetActorLocation(),Mode->Enemy->GetActorLocation())<1200) {
         auto* E=Mode->Enemy.Get();
         DrawRect(FLinearColor(.025f,.02f,.015f,.9f),W/2-170,135,340,42);
@@ -100,7 +105,16 @@ void AFenrunnerHUD::DrawHUD() {
     DrawRect(FLinearColor(.12f,.15f,.13f),36,H-86,180,7); DrawRect(FLinearColor(.65f,.36f,.25f),36,H-86,180*P->Health/100,7);
     DrawText(FString::Printf(TEXT("STAMINA %.0f%s"),P->Stamina,P->bExhausted ? TEXT(" / EXHAUSTED") : TEXT("")),FLinearColor(.72f,.82f,.62f),245,H-108,GEngine->GetSmallFont());
     DrawRect(FLinearColor(.12f,.15f,.13f),245,H-86,210,7); DrawRect(FLinearColor(.45f,.67f,.42f),245,H-86,210*P->Stamina/100,7);
-    DrawText(FString::Printf(TEXT("BITE %.1f   RUSH %.1f   EVADE %.1f   SCENT %.1f"),P->CooldownFor(P->BiteAbility),P->CooldownFor(P->DashAbility),P->DodgeCooldown,P->ScentCooldown),FLinearColor(.85f,.81f,.65f),490,H-104,GEngine->GetSmallFont());
+    DrawText(FString::Printf(TEXT("J %.1f   K %.1f   EVADE %.1f   SCENT %.1f"),P->CooldownFor(P->BiteAbility),P->CooldownFor(P->DashAbility),P->DodgeCooldown,P->ScentCooldown),FLinearColor(.85f,.81f,.65f),490,H-104,GEngine->GetSmallFont());
+    DrawText((P->BiteAbility ? P->BiteAbility->DisplayName : TEXT("Unassigned"))+TEXT(" / ")+(P->DashAbility ? P->DashAbility->DisplayName : TEXT("Unassigned"))+(P->GuardRemaining>0 ? TEXT(" / GUARD ACTIVE") : TEXT("")),FLinearColor(.85f,.81f,.65f),490,H-83,GEngine->GetSmallFont());
+    auto SkillIcon=[&](UFenrunnerAbility* Ability,float X,const TCHAR* Key) {
+        if(!Ability || !Ability->Icon) return;
+        DrawTexture(Ability->Icon,X,H-111,46,46,0,0,1,1,FLinearColor::White,BLEND_Opaque);
+        const float Fraction=FMath::Clamp(P->CooldownFor(Ability)/Ability->Cooldown,0.f,1.f);
+        if(Fraction>0) DrawRect(FLinearColor(0,0,0,.72f),X,H-111,46,46*Fraction);
+        DrawText(Key,FLinearColor(.95f,.84f,.58f),X+3,H-110,GEngine->GetSmallFont());
+    };
+    SkillIcon(P->BiteAbility,W-155,TEXT("J"));SkillIcon(P->DashAbility,W-97,TEXT("K"));
     DrawText(P->LastAction,FLinearColor(.66f,.83f,.73f),36,H-61,GEngine->GetMediumFont(),.8f);
     if(Mode && Mode->ThreatWindup>0) DrawText(TEXT("MIRECLAW PINCER STRIKE / EVADE OR LEAVE ITS REACH"),FLinearColor(1,.62f,.24f),36,H-36,GEngine->GetSmallFont());
     if(Mode && (Mode->bTour || Mode->bOrbit)) DrawText(Mode->bOrbit ? TEXT("MODEL REVIEW / scripted camera, real-time packaged build") : TEXT("GUIDED DEMO / automated inputs, real gameplay systems"),FLinearColor(.83f,.78f,.6f),26,108,GEngine->GetSmallFont());
@@ -108,6 +122,10 @@ void AFenrunnerHUD::DrawHUD() {
 }
 void AFenrunnerHUD::NotifyHitBoxClick(FName BoxName) {
     Super::NotifyHitBoxClick(BoxName);
+    if(auto* P=Cast<AFenrunnerCharacter>(UGameplayStatics::GetPlayerCharacter(this,0))) {
+        if(BoxName==TEXT("Loadout")) {P->ToggleCustomization();return;}
+        if(P->bCustomizationOpen) {HandleCustomization(BoxName,P);return;}
+    }
     if(BoxName==TEXT("Tour")) if(auto* M=Cast<AFenrunnerShowcase>(GetWorld()->GetAuthGameMode())) M->StartTour();
     if(BoxName==TEXT("Combat")) if(auto* M=Cast<AFenrunnerShowcase>(GetWorld()->GetAuthGameMode())) M->StartCombatDemo();
 }

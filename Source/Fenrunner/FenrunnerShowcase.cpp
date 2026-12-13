@@ -14,6 +14,7 @@
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
 #include "Engine/Canvas.h"
+#include "Engine/Texture2D.h"
 #include "Engine/DirectionalLight.h"
 #include "Engine/Engine.h"
 #include "Engine/SkeletalMesh.h"
@@ -141,8 +142,9 @@ void AFenrunnerShowcase::ValidatePack() {
         Check(Player->Stamina==100 && Dummy->Health==150,TEXT("reset restores target and resource"));
 #include "ExpeditionChecks.inl"
 #include "EnemyChecks.inl"
+#include "CustomizationChecks.inl"
     }
-    const FString Report=FString::Printf(TEXT("{\"engine\":\"5.7.4\",\"imported_bones\":%d,\"failures\":%d,\"checks\":\"mesh, skeleton, clips, PBR palettes, locomotion blend space, abilities, scent, evade, exhaustion, gathering, delivery and reset\"}\n"),Bones,Failures);
+    const FString Report=FString::Printf(TEXT("{\"engine\":\"5.7.4\",\"imported_bones\":%d,\"failures\":%d,\"checks\":\"mesh, skeleton, clips, PBR palettes, locomotion blend space, abilities, scent, evade, exhaustion, gathering, delivery, reset, loadout selection, skin preview and profile serialization\"}\n"),Bones,Failures);
     FFileHelper::SaveStringToFile(Report,*(FPaths::ProjectSavedDir()/TEXT("fenrunner-validation.json")));
     UE_LOG(LogTemp,Display,TEXT("FENRUNNER_RESULT failures=%d bones=%d"),Failures,Bones);
     FPlatformMisc::RequestExitWithStatus(false,Failures ? 1 : 0);
@@ -150,3 +152,5 @@ void AFenrunnerShowcase::ValidatePack() {
 }
 
 #include "HabitatGameplay.inl"
+
+#include "CustomizationHUD.inl"

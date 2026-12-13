@@ -2,5 +2,5 @@
   "engine": "5.7.4",
   "imported_bones": 23,
   "failures": 0,
-  "checks": "mesh, skeleton, clips, PBR palettes, locomotion blend space, abilities, scent, evade, exhaustion, gathering, delivery and reset"
+  "checks": "mesh, skeleton, clips, PBR palettes, locomotion blend space, abilities, scent, evade, exhaustion, gathering, delivery, reset, loadout selection, skin preview and profile serialization"
 }

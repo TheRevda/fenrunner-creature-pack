@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "abilities": {
+    "Bite": {"display_name":"Reed Bite","description":"Quick, economical strike. 24 damage / 15 stamina / 1s cooldown.","damage":24,"stamina_cost":15,"cooldown":1,"reach":300,"impact_delay":0.25,"launch":false,"guard":false},
+    "Crush": {"display_name":"Crushing Bite","description":"Slower commitment. 44 damage / 25 stamina / 2.8s cooldown.","damage":44,"stamina_cost":25,"cooldown":2.8,"reach":280,"impact_delay":0.48,"launch":false,"guard":false},
+    "Dash": {"display_name":"Rush Bite","description":"Forward lunge. 38 damage / 28 stamina / 4s cooldown.","damage":38,"stamina_cost":28,"cooldown":4,"reach":340,"impact_delay":0.32,"launch":true,"guard":false},
+    "Guard": {"display_name":"Marsh Guard","description":"40% less damage for 4s. 25 stamina / 12s cooldown. No attack.","damage":0,"stamina_cost":25,"cooldown":12,"reach":1,"impact_delay":0,"launch":false,"guard":true,"guard_duration":4}
+  },
+  "slots":{"bite":["Bite","Crush"],"utility":["Dash","Guard"]},
+  "traits":[{"id":"Trailrunner","description":"20 stamina/s recovery; sprint costs 19/s."},{"id":"Ironhide","description":"15% less damage; 16 stamina/s recovery; sprint costs 22/s."}],
+  "skins":["Marsh","Sunset","Slate"]
+}

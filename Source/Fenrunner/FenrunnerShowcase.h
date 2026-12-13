@@ -49,4 +49,6 @@ class FENRUNNER_API AFenrunnerHUD : public AHUD {
 public:
     virtual void DrawHUD() override;
     virtual void NotifyHitBoxClick(FName BoxName) override;
+    void DrawCustomization(class AFenrunnerCharacter* Player);
+    bool HandleCustomization(FName BoxName,class AFenrunnerCharacter* Player);
 };

@@ -13,6 +13,9 @@
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "Materials/MaterialInterface.h"
+#include "Kismet/GameplayStatics.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 
 AFenrunnerCharacter::AFenrunnerCharacter() {
     PrimaryActorTick.bCanEverTick=true;
@@ -31,18 +34,21 @@ void AFenrunnerCharacter::BeginPlay() {
     if(CreatureMesh) GetMesh()->SetRelativeLocation(FVector(0,0,-GetCapsuleComponent()->GetUnscaledCapsuleHalfHeight()-CreatureMesh->GetBounds().GetBox().Min.Z));
     GetMesh()->SetAnimationMode(EAnimationMode::AnimationSingleNode);
     GetMesh()->PlayAnimation(Locomotion ? static_cast<UAnimationAsset*>(Locomotion.Get()) : IdleAnimation.Get(),true); CurrentAnimation=IdleAnimation; bLocomotionPlaying=Locomotion!=nullptr;
+    LoadCustomization();
     ApplySkin();
     SetActorLocation(FVector(-200,0,88));
     if(APlayerController* PC=Cast<APlayerController>(GetController())) { PC->SetControlRotation(FRotator(-24,0,0)); PC->bEnableClickEvents=true; PC->bShowMouseCursor=true; }
 }
 void AFenrunnerCharacter::Tick(float Dt) {
     Super::Tick(Dt);
+    if(bCustomizationOpen && !CanCustomize()) CancelCustomization();
+    GuardRemaining=FMath::Max(0.f,GuardRemaining-Dt);
     RecoveryDelay=FMath::Max(0.f,RecoveryDelay-Dt);
     ScentRemaining=FMath::Max(0.f,ScentRemaining-Dt); ScentCooldown=FMath::Max(0.f,ScentCooldown-Dt);
     DodgeRemaining=FMath::Max(0.f,DodgeRemaining-Dt); DodgeCooldown=FMath::Max(0.f,DodgeCooldown-Dt);
     const bool Running=bSprint && !bExhausted && Health>0 && GetVelocity().Size2D()>80 && AttackRemaining<=0;
-    if(Running) { Stamina=FMath::Max(0.f,Stamina-19*Dt); RecoveryDelay=.8f; }
-    else if(RecoveryDelay<=0 && Health>0) Stamina=FMath::Min(100.f,Stamina+16*Dt);
+    if(Running) { Stamina=FMath::Max(0.f,Stamina-(TraitChoice==1 ? 22.f : 19.f)*Dt); RecoveryDelay=.8f; }
+    else if(RecoveryDelay<=0 && Health>0) Stamina=FMath::Min(100.f,Stamina+(TraitChoice==0 ? 20.f : 16.f)*Dt);
     if(Stamina<=0) bExhausted=true;
     if(Stamina>=25) bExhausted=false;
     for(auto& Pair:Cooldowns) Pair.Value=FMath::Max(0.f,Pair.Value-Dt);
@@ -75,50 +81,76 @@ void AFenrunnerCharacter::Tick(float Dt) {
 }
 float AFenrunnerCharacter::CooldownFor(UFenrunnerAbility* Ability) const { return Cooldowns.FindRef(Ability); }
 void AFenrunnerCharacter::TryAbility(UFenrunnerAbility* Ability) {
-    if(!Ability || AttackRemaining>0 || Health<=0 || DodgeRemaining>0) return;
-    if(!FMath::IsFinite(Ability->Damage) || !FMath::IsFinite(Ability->StaminaCost) || !FMath::IsFinite(Ability->Cooldown) || !FMath::IsFinite(Ability->Reach) || !FMath::IsFinite(Ability->ImpactDelay) || Ability->Damage<0 || Ability->StaminaCost<0 || Ability->Cooldown<=0 || Ability->Reach<=0 || Ability->ImpactDelay<0) { LastAction=TEXT("Invalid ability configuration"); return; }
+    if(bCustomizationOpen || !Ability || AttackRemaining>0 || Health<=0 || DodgeRemaining>0) return;
+    if(!FMath::IsFinite(Ability->Damage) || !FMath::IsFinite(Ability->StaminaCost) || !FMath::IsFinite(Ability->Cooldown) || !FMath::IsFinite(Ability->Reach) || !FMath::IsFinite(Ability->ImpactDelay) || Ability->Damage<0 || Ability->StaminaCost<0 || Ability->Cooldown<=0 || Ability->Reach<=0 || Ability->ImpactDelay<0 || (Ability->bGuard && (!FMath::IsFinite(Ability->GuardDuration) || Ability->GuardDuration<=0))) { LastAction=TEXT("Invalid ability configuration"); return; }
     if(CooldownFor(Ability)>0) { LastAction=TEXT("Ability cooling down"); return; }
     if(Stamina<Ability->StaminaCost) { LastAction=TEXT("Not enough stamina"); return; }
     Stamina-=Ability->StaminaCost; RecoveryDelay=1.2f; Cooldowns.Add(Ability,Ability->Cooldown);
+    if(Ability->bGuard) {
+        GuardRemaining=Ability->GuardDuration;
+        LastAction=FString::Printf(TEXT("Marsh Guard: 40%% less incoming damage for %.1f seconds."),Ability->GuardDuration);
+        return;
+    }
     PendingAbility=Ability; ImpactRemaining=Ability->ImpactDelay;
     AttackRemaining=FMath::Max(BiteAnimation ? BiteAnimation->GetPlayLength() : .75f,Ability->ImpactDelay);
     GetMesh()->PlayAnimation(BiteAnimation,false); CurrentAnimation=BiteAnimation; bLocomotionPlaying=false;
     LastAction=Ability->DisplayName;
     if(Ability->bLaunch) LaunchCharacter(GetActorForwardVector()*850+FVector(0,0,60),true,true);
 }
+void AFenrunnerCharacter::MouseBite() { if(auto* PC=Cast<APlayerController>(GetController())) if(!PC->bShowMouseCursor) UseBite(); }
 void AFenrunnerCharacter::UseBite() { TryAbility(BiteAbility); }
 void AFenrunnerCharacter::UseDash() { TryAbility(DashAbility); }
-void AFenrunnerCharacter::ApplySkin() {
+void AFenrunnerCharacter::ApplySkin() { ApplySkinIndex(SkinChoice); }
+void AFenrunnerCharacter::ApplySkinIndex(int32 Index) {
+    const TCHAR* Palettes[]={TEXT("Marsh"),TEXT("Sunset"),TEXT("Slate")};
+    if(Index<0 || Index>2) return;
     const TCHAR* Slots[]={TEXT("Body"),TEXT("Belly"),TEXT("Markings"),TEXT("Fins"),TEXT("Eye"),TEXT("Pupil"),TEXT("Claw")};
-    for(int Index=0;Index<7;++Index) {
-        const FString Name=FString::Printf(TEXT("/Game/Fenrunner/Materials/MI_%s_%s.MI_%s_%s"),bSunset ? TEXT("Sunset") : TEXT("Marsh"),Slots[Index],bSunset ? TEXT("Sunset") : TEXT("Marsh"),Slots[Index]);
-        if(UMaterialInterface* Material=LoadObject<UMaterialInterface>(nullptr,*Name)) GetMesh()->SetMaterial(Index,Material);
+    for(int Slot=0;Slot<7;++Slot) {
+        const FString Path=FString::Printf(TEXT("/Game/Fenrunner/Materials/MI_%s_%s.MI_%s_%s"),Palettes[Index],Slots[Slot],Palettes[Index],Slots[Slot]);
+        if(auto* Material=LoadObject<UMaterialInterface>(nullptr,*Path)) GetMesh()->SetMaterial(Slot,Material);
     }
 }
-void AFenrunnerCharacter::SwapSkin() { bSunset=!bSunset; ApplySkin(); LastAction=bSunset ? TEXT("Sunset palette") : TEXT("Marsh palette"); }
+void AFenrunnerCharacter::SwapSkin() {
+    if(bCustomizationOpen) { PreviewSkin((DraftSkin+1)%3); return; }
+    SetLoadout(BiteChoice,UtilityChoice,TraitChoice,(SkinChoice+1)%3);
+}
 void AFenrunnerCharacter::ResetShowcase() {
+    if(bCustomizationOpen) CancelCustomization();
+    GuardRemaining=0;
     Stamina=100; Health=100; bExhausted=false; RecoveryDelay=0; ScentRemaining=0; ScentCooldown=0; DodgeRemaining=0; DodgeCooldown=0;
     Cooldowns.Empty(); PendingAbility=nullptr; AttackRemaining=0; bSprint=false; GetCharacterMovement()->StopMovementImmediately();
     if(auto* M=Cast<AFenrunnerShowcase>(GetWorld()->GetAuthGameMode())) { M->ResetExpedition(); SetActorLocation(M->Nest+FVector(0,0,88)); }
     LastAction=TEXT("Expedition and encounter reset");
 }
-void AFenrunnerCharacter::Forward(float V) { if(Controller) AddMovementInput(FRotationMatrix(FRotator(0,Controller->GetControlRotation().Yaw,0)).GetUnitAxis(EAxis::X),V); }
-void AFenrunnerCharacter::Right(float V) { if(Controller) AddMovementInput(FRotationMatrix(FRotator(0,Controller->GetControlRotation().Yaw,0)).GetUnitAxis(EAxis::Y),V); }
+void AFenrunnerCharacter::Forward(float V) { if(Controller && !bCustomizationOpen) AddMovementInput(FRotationMatrix(FRotator(0,Controller->GetControlRotation().Yaw,0)).GetUnitAxis(EAxis::X),V); }
+void AFenrunnerCharacter::Right(float V) {
+    if(!Controller) return;
+    if(bCustomizationOpen) {
+        FRotator View=Controller->GetControlRotation();View.Yaw+=V*GetWorld()->GetDeltaSeconds()*60;
+        Controller->SetControlRotation(View);return;
+    }
+    AddMovementInput(FRotationMatrix(FRotator(0,Controller->GetControlRotation().Yaw,0)).GetUnitAxis(EAxis::Y),V);
+}
 void AFenrunnerCharacter::Turn(float V) { if(auto* P=Cast<APlayerController>(GetController())) if(!P->bShowMouseCursor) AddControllerYawInput(V); }
 void AFenrunnerCharacter::Look(float V) { if(auto* P=Cast<APlayerController>(GetController())) if(!P->bShowMouseCursor) AddControllerPitchInput(V); }
 void AFenrunnerCharacter::SprintOn() { bSprint=true; }
 void AFenrunnerCharacter::SprintOff() { bSprint=false; }
 void AFenrunnerCharacter::SetupPlayerInputComponent(UInputComponent* Input) {
     Super::SetupPlayerInputComponent(Input);
+    Input->BindAction("Customize",IE_Pressed,this,&AFenrunnerCharacter::ToggleCustomization);
+    Input->BindAction("CancelCustomize",IE_Pressed,this,&AFenrunnerCharacter::CancelCustomization);
     Input->BindAction("Scent",IE_Pressed,this,&AFenrunnerCharacter::Scent);
     Input->BindAction("Dodge",IE_Pressed,this,&AFenrunnerCharacter::Dodge);
     Input->BindAction("Interact",IE_Pressed,this,&AFenrunnerCharacter::Interact);
     Input->BindAction("Cursor",IE_Pressed,this,&AFenrunnerCharacter::ToggleCursor);
     Input->BindAxis("Forward",this,&AFenrunnerCharacter::Forward); Input->BindAxis("Right",this,&AFenrunnerCharacter::Right);
     Input->BindAxis("Turn",this,&AFenrunnerCharacter::Turn); Input->BindAxis("Look",this,&AFenrunnerCharacter::Look);
+    Input->BindAction("MouseBite",IE_Pressed,this,&AFenrunnerCharacter::MouseBite);
     Input->BindAction("Bite",IE_Pressed,this,&AFenrunnerCharacter::UseBite); Input->BindAction("Dash",IE_Pressed,this,&AFenrunnerCharacter::UseDash);
     Input->BindAction("Skin",IE_Pressed,this,&AFenrunnerCharacter::SwapSkin); Input->BindAction("Reset",IE_Pressed,this,&AFenrunnerCharacter::ResetShowcase);
     Input->BindAction("Sprint",IE_Pressed,this,&AFenrunnerCharacter::SprintOn); Input->BindAction("Sprint",IE_Released,this,&AFenrunnerCharacter::SprintOff);
 }
 
 #include "CreatureMechanics.inl"
+
+#include "CreatureCustomization.inl"

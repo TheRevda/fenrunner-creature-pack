@@ -6,10 +6,20 @@ An original amphibian predator with editable Blender anatomy, textured skin, ske
 
 ![Original Fenrunner, marsh palette, rendered from the editable Blender source](docs/images/fenrunner-marsh.png)
 
-**[Download the Windows showcase and source asset pack](https://github.com/TheRevda/fenrunner-creature-pack/releases/tag/v0.3.0)** Â· [Import and editing guide](docs/workflow.md) Â· [Design and development notes](docs/development.md)
+**[Download the Windows showcase and source asset pack](https://github.com/TheRevda/fenrunner-creature-pack/releases/tag/v0.4.0)** Â· [Import and editing guide](docs/workflow.md) Â· [Design and development notes](docs/development.md)
 
-The source includes the editable `.blend`, generating scripts, UVs, skin weights, four animation clips, two material palettes, Unreal assets, actual Blueprint subclasses and typed ability data assets.
+The source includes the editable `.blend`, generating scripts, UVs, skin weights, four animation clips, three material palettes, Unreal assets, actual Blueprint subclasses and typed ability data assets.
 This independent Unreal content pack demonstrates creature-modding workflows. Integration with the Path of Titans Dev Kit remains pending approved access and has not been tested.
+
+## Nest adaptations — 0.4
+
+![Actual packaged Nest Adaptations screen with illustrated skill selection and Slate Rain preview](docs/images/nest-adaptations.png)
+
+Press **C** at the nest to choose a bite, utility skill, passive trait and cosmetic skin. Four original, AI-generated amphibian illustrations identify the skills; selection shows damage, cost, cooldown and a short description. Selected skills also appear on the combat HUD. Preview Marsh Reed, Sunset Ochre or Slate Rain on the live creature and orbit with A/D. **Apply & Save** remembers your choices between sessions; Cancel restores the equipped skin.
+
+Reed Bite trades speed for damage against Crushing Bite. Rush Bite offers a lunge; Marsh Guard instead reduces incoming damage for four seconds. Trailrunner favors stamina recovery, while Ironhide adds defense at a higher sprint cost. Changes require safety at the nest, clear cooldowns and a stationary creature; they do not heal, refill stamina or pause combat.
+
+[Customization and balance details](docs/customization.md) · [Illustration sources, credits and exact prompts](SourceAssets/UI/README.md)
 
 ## Videos
 
@@ -39,15 +49,15 @@ To reproduce, generate the source blend as described below, then run `blender -b
 | Walk | 0.5-second in-place loop; planted stance and eased swing |
 | Run | 0.5-second in-place loop; lower stance, weight shift and toe lift |
 | Bite | 0.75-second attack clip |
-| Skins | Marsh and Sunset material palettes; shared mesh, skeleton and UVs |
+| Skins | Marsh Reed, Sunset Ochre and Slate Rain; live preview on the shared mesh |
 | Blueprints | `BP_Fenrunner` and `BP_Fenrunner_Sunset`, with editable mesh, clips, palettes and ability references |
-| Ability assets | `DA_Bite` and `DA_Dash`, with damage, cost, cooldown, reach and impact delay |
+| Ability assets | Four typed assets: Reed Bite, Crushing Bite, Rush Bite and Marsh Guard; two selectable active slots |
 | Expedition | Three caches, scent tracking, one-time gathering, nest delivery, health, evade and exhaustion |
 | Locomotion | Speed-driven idle/walk/run blend space |
 | Enemy | Mireclaw: original 25,632-triangle arthropod, 19-bone rig and four clips |
 | Habitat | Five original Blender meshes: terrain, reeds, rock, snag and water sheet |
 
-Both palettes use original **2048 × 2048 albedo, tangent normal and roughness maps**, plus a smooth vertex-painted ventral mask and webbed digits. The skin has mottling, pores, varied roughness and damp highlights. The trunk, tail, skull and limbs share a remeshed organic surface; the jaw, eyes, teeth, glands and digits are separate deforming details.
+The palettes use original **2048 × 2048 albedo, tangent normal and roughness maps**, plus a smooth vertex-painted ventral mask and webbed digits. The skin has mottling, pores, varied roughness and damp highlights. The trunk, tail, skull and limbs share a remeshed organic surface; the jaw, eyes, teeth, glands and digits are separate deforming details.
 
 ![Sunset palette, rendered from the same source mesh](docs/images/fenrunner-sunset.png)
 
@@ -65,9 +75,10 @@ Extract the complete Windows ZIP and run `Windows/Fenrunner.exe`. Keep all accom
 | --- | --- |
 | WASD / Tab / mouse | Move; Tab toggles cursor and mouse look |
 | Shift | Sprint; sustained movement drains stamina and can cause exhaustion |
-| J or left mouse | Reed Bite: 15 stamina, 24 damage, 1-second cooldown |
-| K | Rush Bite: 28 stamina, 38 damage, 4-second cooldown |
-| P | Swap Marsh / Sunset palette |
+| J / left mouse in mouse-look mode | Equipped bite: Reed Bite or Crushing Bite |
+| K | Equipped utility: Rush Bite or Marsh Guard |
+| C | Open Nest Adaptations while safe and stationary at the nest |
+| P | Cycle cosmetic skins at the safe nest |
 | Q | Scent pulse reveals uncollected caches for eight seconds |
 | E | Gather a nearby cache or deliver all three at the nest |
 | Space | Evade; costs stamina and grants 0.4 seconds of protection |
@@ -113,8 +124,8 @@ Pass `-EngineRoot` for another engine location. The content step imports FBX usi
 python -m unittest discover -s Tests -v
 ```
 
-CI checks the portable asset contract on Windows and Linux. Blender round-trip and Unreal import/package checks are local workflows; CI does not run either application. All 52 packaged assertions pass, including scent, evade, health, sprint exhaustion, unique gathering, delivery, reset and real enemy perception/movement/combat. Machine-readable results and the filtered Unreal check log live in `Exports`. See [the validation record](docs/validation.md).
+CI checks the portable asset contract on Windows and Linux. Blender round-trip and Unreal import/package checks are local workflows; CI does not run either application. All 78 packaged assertions pass, including scent, evade, health, sprint exhaustion, unique gathering, delivery, reset and real enemy perception/movement/combat. Machine-readable results and the filtered Unreal check log live in `Exports`. See [the validation record](docs/validation.md).
 
-The model is a detailed procedural prototype. Locomotion uses baked two-bone leg placement on a flat plane; runtime terrain IK, production retopology, LODs, networking, persistence and platform certification remain unfinished. Idle/walk/run blend by speed; bite is a separate sequence. The organic body is connected, while anatomical details remain separate mesh islands. Water is visual dressing over simple collision, not a swimming system.
+The model is a detailed procedural prototype. Locomotion uses baked two-bone leg placement on a flat plane; runtime terrain IK, production retopology, LODs, networking, expedition persistence and platform certification remain unfinished. Idle/walk/run blend by speed; bite is a separate sequence. The organic body is connected, while anatomical details remain separate mesh islands. Water is visual dressing over simple collision, not a swimming system.
 
 Unreal reconstructs the FBX mesh bind pose during import and reports three related warnings. The imported skeleton, animation ownership, material slots and scale are checked afterward; that does not prove the asset will import without adjustments into another engine or Dev Kit. See [the workflow notes](docs/workflow.md) for the exact current scope.

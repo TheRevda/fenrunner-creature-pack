@@ -11,23 +11,23 @@ void UFenrunnerContentLibrary::Configure(UBlendSpace1D* Space,UAnimSequence* Idl
 #endif
 }
 void AFenrunnerCharacter::Scent() {
-    if(Health<=0 || ScentCooldown>0 || Stamina<8) return;
+    if(bCustomizationOpen || Health<=0 || ScentCooldown>0 || Stamina<8) return;
     Stamina-=8; RecoveryDelay=1; ScentRemaining=8; ScentCooldown=10;
     LastAction=TEXT("Scent active: pale gold markers reveal food. Approach one and press E.");
 }
 void AFenrunnerCharacter::Dodge() {
-    if(Health<=0 || DodgeCooldown>0 || Stamina<22 || AttackRemaining>0) return;
+    if(bCustomizationOpen || Health<=0 || DodgeCooldown>0 || Stamina<22 || AttackRemaining>0) return;
     Stamina-=22; RecoveryDelay=1.2f; DodgeRemaining=.4f; DodgeCooldown=1.4f;
     const FVector Direction=GetLastMovementInputVector().IsNearlyZero() ? GetActorRightVector() : GetLastMovementInputVector().GetSafeNormal2D();
     LaunchCharacter(Direction*650+FVector(0,0,80),true,true);
     LastAction=TEXT("Evade: brief protection, followed by recovery. Watch the warning ring.");
 }
 void AFenrunnerCharacter::Interact() {
-    if(Health>0) if(auto* M=Cast<AFenrunnerShowcase>(GetWorld()->GetAuthGameMode())) M->Interact(this);
+    if(Health>0 && !bCustomizationOpen) if(auto* M=Cast<AFenrunnerShowcase>(GetWorld()->GetAuthGameMode())) M->Interact(this);
 }
 void AFenrunnerCharacter::ReceiveThreat(float Damage) {
     if(DodgeRemaining>0 || Health<=0) return;
-    Health=FMath::Max(0.f,Health-FMath::Max(0.f,Damage));
+    Health=FMath::Max(0.f,Health-FMath::Max(0.f,Damage)*(TraitChoice==1 ? .85f : 1.f)*(GuardRemaining>0 ? .6f : 1.f));
     LastAction=Health>0 ? TEXT("Territorial strike! Evade the wind-up or leave its reach.") : TEXT("Expedition lost. Press R to recover at the nest.");
 }
-void AFenrunnerCharacter::ToggleCursor() { if(auto* P=Cast<APlayerController>(GetController())) P->bShowMouseCursor=!P->bShowMouseCursor; }
+void AFenrunnerCharacter::ToggleCursor() { if(bCustomizationOpen) return; if(auto* P=Cast<APlayerController>(GetController())) P->bShowMouseCursor=!P->bShowMouseCursor; }

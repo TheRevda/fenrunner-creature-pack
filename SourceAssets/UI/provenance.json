@@ -1,0 +1,23 @@
+{
+  "created": "2026-12-13",
+  "method": "OpenAI built-in image generation tool; no reference images supplied",
+  "purpose": "Illustrated ability selection; conceptual art, not mesh renders",
+  "assets": {
+    "T_Ability_ReedBite.png": {
+      "prompt": "Use case: stylized-concept. Asset type: original square ability illustration for Fenrunner, an independent amphibian creature game. Painterly natural-history field-guide engraving blended with premium readable game icon art, dark deep petrol green background, aged ivory and muted teal with restrained amber accents, strong centered silhouette, thick readable contours and restrained detail, atmospheric rim light, broad salamander skull and small conical teeth rather than dinosaur or dragon, organic reed-arc framing only. Full bleed square 1:1 illustration, generous 12 percent safe padding. No text, letters, numbers, UI, logos, watermark, borders, copied game symbols, heraldic shield, or references to any existing game's art. A broad moss-green salamander head in side profile making a quick clean snapping bite, pale curved jaw, a pair of reed leaves arcing behind it, a single ivory crescent showing the direction of the snap. Calm precise economical attack.",
+      "sha256": "0358da48d654a33c45b20b192aa92b1529aef877cde2aefcb07b95b10282a020"
+    },
+    "T_Ability_CrushingBite.png": {
+      "prompt": "Use case: stylized-concept. Asset type: original square ability illustration for Fenrunner, an independent amphibian creature game. Painterly natural-history field-guide engraving blended with premium readable game icon art, dark deep petrol green background, aged ivory and muted teal with restrained amber accents, strong centered silhouette, thick readable contours and restrained detail, atmospheric rim light, broad salamander skull and small conical teeth rather than dinosaur or dragon, organic reed-arc framing only. Full bleed square 1:1 illustration, generous 12 percent safe padding. No text, letters, numbers, UI, logos, watermark, borders, copied game symbols, heraldic shield, or references to any existing game's art. Close-up broad muscular salamander jaws clamping a weathered piece of driftwood, short sturdy ivory teeth, splintered wood and two amber pressure arcs showing a slow powerful crushing impact. Keep the jaw silhouette especially clear.",
+      "sha256": "5e056f198db6db25efba2c9ca7a3512118bef19dc685aa6aa42d464f8e06357a"
+    },
+    "T_Ability_RushBite.png": {
+      "prompt": "Use case: stylized-concept. Asset type: original square ability illustration for Fenrunner, an independent amphibian creature game. Painterly natural-history field-guide engraving blended with premium readable game icon art, dark deep petrol green background, aged ivory and muted teal with restrained amber accents, strong centered silhouette, thick readable contours and restrained detail, atmospheric rim light, broad salamander skull and small conical teeth rather than dinosaur or dragon, organic reed-arc framing only. Full bleed square 1:1 illustration, generous 12 percent safe padding. No text, letters, numbers, UI, logos, watermark, borders, copied game symbols, heraldic shield, or references to any existing game's art. Full broad-headed salamander predator lunging horizontally through shallow marsh water, long sweeping tail and splayed muscular limbs, ivory-teal motion ribbon and sparse amber droplets, dynamic readable forward diagonal silhouette.",
+      "sha256": "94604348fad5863f84395af4842e208b5447c962ceec6fcbe000baa7ace367fb"
+    },
+    "T_Ability_MarshGuard.png": {
+      "prompt": "Use case: stylized-concept. Asset type: original square ability illustration for Fenrunner, an independent amphibian creature game. Painterly natural-history field-guide engraving blended with premium readable game icon art, dark deep petrol green background, aged ivory and muted teal with restrained amber accents, strong centered silhouette, thick readable contours and restrained detail, atmospheric rim light, broad salamander skull and small conical teeth rather than dinosaur or dragon, organic reed-arc framing only. Full bleed square 1:1 illustration, generous 12 percent safe padding. No text, letters, numbers, UI, logos, watermark, borders, copied game symbols, heraldic shield, or references to any existing game's art. A broad salamander curled defensively with its muscular tail around its body and head lowered, three overlapping luminous teal reed leaves form a protective organic canopy, quiet ivory highlights, sturdy centered compact silhouette, no shield symbol.",
+      "sha256": "093b3e46e2c3da2187973f7027fee7b56786290842a6a10366ffb5e2f5c16425"
+    }
+  }
+}

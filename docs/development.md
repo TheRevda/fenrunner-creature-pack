@@ -41,3 +41,11 @@ The limb swing has been replaced with a two-bone placement solve during asset ge
 Mireclaw uses a separate source mesh and skeleton. The carapace, shell plates, jointed legs, articulated pincer tips, eyes and mandibles are all generated as custom surfaces and refined before export. Its AI is native C++ with sight-cone/occlusion tests, target memory, swept local steering, a territory leash, committed attack direction and recovery. Player hits and evades run through the existing combat systems. Death disables movement and collision while the collapse clip plays; reset restores the living enemy.
 
 The recorded encounter exercises those systems with automated player controls. It can miss, run low on stamina and retreat; it does not set the enemy's health or force an AI outcome. Native checks separately verify that unavoided attacks damage the player and that obstacles block perception.
+
+## Nest adaptations and illustrated skills — 0.4
+
+The creature now has two curated active slots, a passive trait and three cosmetic palettes. The menu previews materials on the live creature, supports camera orbit, and separates a draft from the equipped loadout. Closing or canceling restores the original materials. A safe-nest rule and cooldown checks prevent loadout changes from replacing combat resource management.
+
+Typed ability assets remain the source for damage, cost, cooldown and the selected-card details. The four ability illustrations were generated with OpenAI's built-in tool using original marsh field-guide prompts; their provenance is included, and they are not claimed as hand-painted assets. No game icons or reference images were supplied.
+
+A versioned SaveGame stores validated selection indices. Loading validates the entire profile before applying it, so corrupt indices cannot partially alter the creature. Local profile persistence covers customization only; networking and expedition saves are still outside this example.

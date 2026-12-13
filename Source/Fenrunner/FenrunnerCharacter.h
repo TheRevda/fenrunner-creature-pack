@@ -2,6 +2,7 @@
 #include "CoreMinimal.h"
 #include "Engine/DataAsset.h"
 #include "GameFramework/Character.h"
+#include "GameFramework/SaveGame.h"
 #include "Animation/BlendSpace1D.h"
 #include "Kismet/BlueprintFunctionLibrary.h"
 #include "FenrunnerCharacter.generated.h"
@@ -24,6 +25,22 @@ public:
     UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="Ability",meta=(ClampMin="1")) float Reach=220;
     UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="Ability",meta=(ClampMin="0")) float ImpactDelay=.25f;
     UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="Ability") bool bLaunch=false;
+    UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="Ability") FString Description;
+    UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="Ability") TObjectPtr<class UTexture2D> Icon;
+    UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="Ability") bool bGuard=false;
+    UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="Ability") float GuardDuration=4;
+
+};
+
+UCLASS()
+class FENRUNNER_API UFenrunnerProfile : public USaveGame {
+    GENERATED_BODY()
+public:
+    UPROPERTY(SaveGame) int32 Version=1;
+    UPROPERTY(SaveGame) int32 Bite=0;
+    UPROPERTY(SaveGame) int32 Utility=0;
+    UPROPERTY(SaveGame) int32 Trait=0;
+    UPROPERTY(SaveGame) int32 Skin=0;
 };
 
 UCLASS(Blueprintable)
@@ -43,6 +60,24 @@ public:
     UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="Creature|Abilities") TObjectPtr<UFenrunnerAbility> DashAbility;
     UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="Creature|Skin") bool bSunset=false;
     UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="Creature|Assets") TObjectPtr<UBlendSpace1D> Locomotion;
+    UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="Creature|Abilities") TArray<TObjectPtr<UFenrunnerAbility>> BiteChoices;
+    UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="Creature|Abilities") TArray<TObjectPtr<UFenrunnerAbility>> UtilityChoices;
+    UPROPERTY(BlueprintReadOnly,Category="Creature|Loadout") int32 BiteChoice=0;
+    UPROPERTY(BlueprintReadOnly,Category="Creature|Loadout") int32 UtilityChoice=0;
+    UPROPERTY(BlueprintReadOnly,Category="Creature|Loadout") int32 TraitChoice=0;
+    UPROPERTY(BlueprintReadOnly,Category="Creature|Loadout") int32 SkinChoice=0;
+    UPROPERTY(BlueprintReadOnly,Category="Creature|Loadout") float GuardRemaining=0;
+    bool bCustomizationOpen=false;
+    int32 DraftBite=0,DraftUtility=0,DraftTrait=0,DraftSkin=0;
+    bool CanCustomize() const;
+    void ToggleCustomization();
+    void PreviewSkin(int32 Index);
+    bool ApplyCustomization();
+    void CancelCustomization();
+    bool SetLoadout(int32 Bite,int32 Utility,int32 Trait,int32 Skin,bool bPersist=true);
+    bool RestoreProfile(const UFenrunnerProfile* Profile);
+    UFenrunnerProfile* MakeProfile() const;
+    FString SkinName() const;
     UPROPERTY(BlueprintReadOnly,Category="Creature") float Stamina=100;
     UPROPERTY(BlueprintReadOnly,Category="Creature") float Health=100;
     UPROPERTY(BlueprintReadOnly,Category="Creature") float ScentRemaining=0;
@@ -75,7 +110,14 @@ private:
     float SmoothedSpeed=0;
     bool bLocomotionPlaying=false;
     void TryAbility(UFenrunnerAbility* Ability);
+    void MouseBite();
     void ApplySkin();
+    void ApplySkinIndex(int32 Index);
+    void LoadCustomization();
+    bool SaveCustomization() const;
+    bool bPreviousCursor=true;
+    FRotator PreviousView;
+
     void Forward(float Value);
     void Right(float Value);
     void Turn(float Value);

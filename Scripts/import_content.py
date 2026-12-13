@@ -118,3 +118,5 @@ report={'mesh':mesh.get_path_name(),'skeleton':skeleton.get_path_name(),'materia
     'blueprints':['BP_Fenrunner','BP_Fenrunner_Sunset'],'engine':'5.7.4'}
 (root/'Exports'/'unreal-import.json').write_text(json.dumps(report,indent=2)+'\n')
 unreal.log('FENRUNNER_CONTENT_READY')
+
+exec(compile((root/'Scripts/import_customization.py').read_text(),str(root/'Scripts/import_customization.py'),'exec'))

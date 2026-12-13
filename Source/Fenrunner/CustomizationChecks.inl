@@ -1,0 +1,45 @@
+// These checks run against cooked assets and the actual playable character.
+Player->ResetShowcase();
+Check(Player->BiteChoices.Num()==2 && Player->UtilityChoices.Num()==2,TEXT("two selectable choices exist in each active slot"));
+for(auto* Ability:{Player->BiteChoices[0].Get(),Player->BiteChoices[1].Get(),Player->UtilityChoices[0].Get(),Player->UtilityChoices[1].Get()}) {
+    Check(Ability && Ability->Icon && Ability->Icon->GetSizeX()>=512 && Ability->Icon->GetSizeY()>=512,TEXT("selectable ability has a cooked high resolution illustration"));
+}
+Check(Player->CanCustomize(),TEXT("stationary creature can adapt at a safe nest"));
+Player->Health=73;Player->Stamina=61;
+Check(Player->SetLoadout(1,1,1,2,false),TEXT("valid loadout equips crushing bite guard ironhide and slate"));
+Check(Player->Health==73 && Player->Stamina==61,TEXT("changing loadout does not refill health or stamina"));
+Check(Player->BiteAbility==Player->BiteChoices[1] && Player->DashAbility->bGuard,TEXT("equipped slots reference selected editable data assets"));
+Check(Player->GetMesh()->GetMaterial(0)->GetName()==TEXT("MI_Slate_Body"),TEXT("slate selection applies cooked skin material"));
+auto* Profile=Player->MakeProfile();TArray<uint8> ProfileBytes;
+Check(UGameplayStatics::SaveGameToMemory(Profile,ProfileBytes),TEXT("profile serializes through Unreal SaveGame"));
+Player->SetLoadout(0,0,0,0,false);
+auto* Restored=Cast<UFenrunnerProfile>(UGameplayStatics::LoadGameFromMemory(ProfileBytes));
+Check(Player->RestoreProfile(Restored) && Player->SkinChoice==2 && Player->TraitChoice==1 && Player->UtilityChoice==1,TEXT("serialized profile restores all loadout and cosmetic choices"));
+Restored->Skin=99;
+Check(!Player->RestoreProfile(Restored) && Player->SkinChoice==2,TEXT("invalid saved selection is rejected without partial changes"));
+Restored->Skin=0;Restored->Version=99;
+Check(!Player->RestoreProfile(Restored),TEXT("unknown profile version is rejected"));
+Player->ToggleCustomization();auto* EquippedMaterial=Player->GetMesh()->GetMaterial(0);
+Player->PreviewSkin(1);
+Check(Player->SkinChoice==2 && Player->GetMesh()->GetMaterial(0)!=EquippedMaterial,TEXT("skin preview changes appearance without committing selection"));
+Player->UseBite();Player->Scent();
+Check(Player->Stamina==61,TEXT("customization blocks combat and scent inputs"));
+Player->CancelCustomization();
+Check(!Player->bCustomizationOpen && Player->GetMesh()->GetMaterial(0)==EquippedMaterial,TEXT("cancel closes screen and restores equipped material"));
+Player->SetActorLocation(Nest+FVector(900,0,88));
+Check(!Player->SetLoadout(0,0,0,0,false) && Player->SkinChoice==2,TEXT("loadout changes outside nest are rejected"));
+Player->ResetShowcase();Player->SetLoadout(1,1,1,2,false);
+Player->SetActorLocation(FVector(0,0,88));Player->SetActorRotation(FRotator::ZeroRotator);
+Player->UseBite();Player->Tick(.3f);
+Check(Dummy->Health==150 && Player->Stamina==75,TEXT("crushing bite spends stamina and keeps its longer windup"));
+Player->Tick(.2f);Check(Dummy->Health==106,TEXT("crushing bite applies 44 damage at delayed impact"));
+Player->ResetShowcase();Player->UseDash();
+Check(Player->GuardRemaining==4 && Player->Stamina==75 && Player->CooldownFor(Player->DashAbility)==12,TEXT("guard utility spends cost and starts its timed defense and cooldown"));
+Player->ReceiveThreat(20);
+Check(FMath::IsNearlyEqual(Player->Health,89.8f,.01f),TEXT("guard and ironhide compose multiplicatively"));
+Player->UseDash();Check(Player->Stamina==75,TEXT("guard cooldown prevents repeated resource spending"));
+Check(!Player->SetLoadout(0,0,0,0,false),TEXT("active guard and cooldown cannot be bypassed by changing loadout"));
+Player->Tick(4.1f);Player->ReceiveThreat(20);
+Check(FMath::IsNearlyEqual(Player->Health,72.8f,.01f) && Player->GuardRemaining==0,TEXT("expired guard leaves only the passive reduction"));
+Player->ResetShowcase();Player->Tick(12.1f);Player->SetLoadout(0,0,0,0,false);
+Check(Player->BiteChoice==0 && Player->TraitChoice==0,TEXT("default loadout restored after customization validation"));

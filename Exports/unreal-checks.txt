@@ -50,4 +50,30 @@ FENRUNNER_CHECK PASS enemy strike does not track target outside locked attack ar
 FENRUNNER_CHECK PASS player bite sweep damages the moving enemy actor
 FENRUNNER_CHECK PASS defeated enemy stops attacking and releases collision
 FENRUNNER_CHECK PASS reset restores living enemy and patrol movement
+FENRUNNER_CHECK PASS two selectable choices exist in each active slot
+FENRUNNER_CHECK PASS selectable ability has a cooked high resolution illustration
+FENRUNNER_CHECK PASS selectable ability has a cooked high resolution illustration
+FENRUNNER_CHECK PASS selectable ability has a cooked high resolution illustration
+FENRUNNER_CHECK PASS selectable ability has a cooked high resolution illustration
+FENRUNNER_CHECK PASS stationary creature can adapt at a safe nest
+FENRUNNER_CHECK PASS valid loadout equips crushing bite guard ironhide and slate
+FENRUNNER_CHECK PASS changing loadout does not refill health or stamina
+FENRUNNER_CHECK PASS equipped slots reference selected editable data assets
+FENRUNNER_CHECK PASS slate selection applies cooked skin material
+FENRUNNER_CHECK PASS profile serializes through Unreal SaveGame
+FENRUNNER_CHECK PASS serialized profile restores all loadout and cosmetic choices
+FENRUNNER_CHECK PASS invalid saved selection is rejected without partial changes
+FENRUNNER_CHECK PASS unknown profile version is rejected
+FENRUNNER_CHECK PASS skin preview changes appearance without committing selection
+FENRUNNER_CHECK PASS customization blocks combat and scent inputs
+FENRUNNER_CHECK PASS cancel closes screen and restores equipped material
+FENRUNNER_CHECK PASS loadout changes outside nest are rejected
+FENRUNNER_CHECK PASS crushing bite spends stamina and keeps its longer windup
+FENRUNNER_CHECK PASS crushing bite applies 44 damage at delayed impact
+FENRUNNER_CHECK PASS guard utility spends cost and starts its timed defense and cooldown
+FENRUNNER_CHECK PASS guard and ironhide compose multiplicatively
+FENRUNNER_CHECK PASS guard cooldown prevents repeated resource spending
+FENRUNNER_CHECK PASS active guard and cooldown cannot be bypassed by changing loadout
+FENRUNNER_CHECK PASS expired guard leaves only the passive reduction
+FENRUNNER_CHECK PASS default loadout restored after customization validation
 FENRUNNER_RESULT failures=0 bones=23
